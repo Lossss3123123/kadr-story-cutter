@@ -4,3 +4,7 @@ start.bat
 Dockerfile
 render.yaml
 .dockerignore
+
+.env
+.env.*
+!.env.example

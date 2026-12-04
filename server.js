@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawn } = require('node:child_process');
-const { randomUUID } = require('node:crypto');
+const crypto = require('node:crypto');
+const { randomUUID } = crypto;
 
 const ROOT = __dirname;
 const JOBS = path.join(ROOT, '.runtime');
@@ -11,6 +12,7 @@ const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '0.0.0.0';
 const ALLOW_BROWSER_COOKIES = process.env.ALLOW_BROWSER_COOKIES === '1' && HOST === '127.0.0.1';
 const activeJobs = new Map();
+const tikTokSessions = new Map();
 const downloadGate = { active: false, cloudBlockedUntil: 0 };
 fs.mkdirSync(JOBS, { recursive: true });
 
@@ -290,8 +292,36 @@ async function executeJob(job, input) {
   }
 }
 
+
+function tikTokConfig(){return{clientKey:process.env.TIKTOK_CLIENT_KEY||'',clientSecret:process.env.TIKTOK_CLIENT_SECRET||'',sessionSecret:process.env.TIKTOK_SESSION_SECRET||'',redirectUri:process.env.TIKTOK_REDIRECT_URI||'https://kadr-story-cutter.onrender.com/api/tiktok/callback'}}
+function tikTokReady(){const c=tikTokConfig();return Boolean(c.clientKey&&c.clientSecret&&c.sessionSecret&&c.redirectUri.startsWith('https://'))}
+function cookies(req){return Object.fromEntries(String(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf('=');return i<0?[x,'']:[x.slice(0,i),decodeURIComponent(x.slice(i+1))]}))}
+function secureRequest(req){return req.headers['x-forwarded-proto']==='https'||req.socket.encrypted===true}
+function setCookie(res,req,name,value,maxAge,pathScope='/'){let c=name+'='+encodeURIComponent(value)+'; Path='+pathScope+'; Max-Age='+maxAge+'; HttpOnly; SameSite=Lax';if(secureRequest(req))c+='; Secure';const old=res.getHeader('Set-Cookie');res.setHeader('Set-Cookie',old?[...old,c]:[c])}
+function signTikTokSessionId(id){return crypto.createHmac('sha256',tikTokConfig().sessionSecret).update(id).digest('base64url')}
+function validTikTokSessionId(value){const [id,sig]=String(value||'').split('.');if(!id||!sig)return null;const expected=signTikTokSessionId(id);if(sig.length!==expected.length||!crypto.timingSafeEqual(Buffer.from(sig),Buffer.from(expected)))return null;return id}
+function persistTikTokSession(req,res,id,session){tikTokSessions.set(id,session);const ttl=Math.max(0,Math.floor((session.refreshExpiresAt-Date.now())/1000));setCookie(res,req,'kadr_tiktok',id+'.'+signTikTokSessionId(id),ttl,'/')}
+function clearTikTokCookies(req,res){setCookie(res,req,'kadr_tiktok','',0,'/');setCookie(res,req,'kadr_tiktok_state','',0,'/api/tiktok/callback')}
+async function tikTokTokenRequest(fields){const c=tikTokConfig(),form=new URLSearchParams({client_key:c.clientKey,client_secret:c.clientSecret,...fields});const response=await fetch('https://open.tiktokapis.com/v2/oauth/token/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Cache-Control':'no-cache'},body:form});const body=await response.json().catch(()=>({}));if(!response.ok||body.error||!body.access_token)throw new Error(body.error_description||body.message||'TikTok не выдал токен доступа.');return body}
+async function currentTikTokSession(req,res){const id=validTikTokSessionId(cookies(req).kadr_tiktok);if(!id)return null;let session=tikTokSessions.get(id);if(!session)return null;if(session.accessExpiresAt<Date.now()+60000){if(session.refreshExpiresAt<=Date.now())return null;const t=await tikTokTokenRequest({grant_type:'refresh_token',refresh_token:session.refreshToken});session={...session,accessToken:t.access_token,refreshToken:t.refresh_token||session.refreshToken,accessExpiresAt:Date.now()+(Number(t.expires_in)||7200)*1000,refreshExpiresAt:Date.now()+(Number(t.refresh_expires_in)||15552000)*1000,scope:t.scope||session.scope};persistTikTokSession(req,res,id,session)}return session}
+function sameOrigin(req){const origin=req.headers.origin;if(!origin)return false;try{return new URL(origin).host===req.headers.host}catch{return false}}
+function redirectTikTok(res,location,cookiesToSet=[]){res.writeHead(302,{Location:location,'Cache-Control':'no-store','Set-Cookie':cookiesToSet});res.end()}
+async function handleTikTokCallback(req,res,url){const c=tikTokConfig(),jar=cookies(req),expected=jar.kadr_tiktok_state,state=url.searchParams.get('state')||'';const stateCookie='kadr_tiktok_state=; Path=/api/tiktok/callback; Max-Age=0; HttpOnly; SameSite=Lax'+(secureRequest(req)?'; Secure':'');if(!expected||!state||expected.length!==state.length||!crypto.timingSafeEqual(Buffer.from(expected),Buffer.from(state)))return redirectTikTok(res,'/?tiktok=state_error#publish',[stateCookie]);if(url.searchParams.has('error'))return redirectTikTok(res,'/?tiktok=denied#publish',[stateCookie]);try{const token=await tikTokTokenRequest({grant_type:'authorization_code',code:String(url.searchParams.get('code')||''),redirect_uri:c.redirectUri});const session={accessToken:token.access_token,refreshToken:token.refresh_token,openId:token.open_id,scope:token.scope||'',accessExpiresAt:Date.now()+(Number(token.expires_in)||7200)*1000,refreshExpiresAt:Date.now()+(Number(token.refresh_expires_in)||15552000)*1000};const sid=crypto.randomBytes(32).toString('base64url');tikTokSessions.set(sid,session);const cookie='kadr_tiktok='+encodeURIComponent(sid+'.'+signTikTokSessionId(sid))+'; Path=/; Max-Age='+Math.max(0,Math.floor((session.refreshExpiresAt-Date.now())/1000))+'; HttpOnly; SameSite=Lax'+(secureRequest(req)?'; Secure':'');return redirectTikTok(res,'/?tiktok=connected#publish',[stateCookie,cookie])}catch(error){return redirectTikTok(res,'/?tiktok=error#publish',[stateCookie])}}
+async function handleTikTokStatus(req,res){if(!tikTokReady())return send(res,200,{configured:false,connected:false,redirectUri:tikTokConfig().redirectUri});try{const session=await currentTikTokSession(req,res);if(!session)return send(res,200,{configured:true,connected:false,redirectUri:tikTokConfig().redirectUri});const response=await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,avatar_url',{headers:{Authorization:'Bearer '+session.accessToken}});const body=await response.json().catch(()=>({}));if(!response.ok||body.error?.code&&body.error.code!=='ok')return send(res,200,{configured:true,connected:true,displayName:'TikTok',scope:session.scope,publishScope:session.scope.split(',').includes('video.publish'),redirectUri:tikTokConfig().redirectUri});return send(res,200,{configured:true,connected:true,displayName:body.data?.user?.display_name||'TikTok',openId:session.openId,scope:session.scope,publishScope:session.scope.split(',').includes('video.publish'),redirectUri:tikTokConfig().redirectUri})}catch(error){return send(res,200,{configured:true,connected:false,redirectUri:tikTokConfig().redirectUri,error:String(error.message||'Не удалось проверить подключение TikTok.')})}}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if(req.method==='GET'&&url.pathname==='/api/tiktok/status')return handleTikTokStatus(req,res);
+  if(req.method==='GET'&&url.pathname==='/api/tiktok/connect'){
+    if(!tikTokReady())return send(res,503,{error:'Владелец сайта должен настроить TikTok Client Key, Client Secret и Session Secret в Render.'});
+    const state=crypto.randomBytes(24).toString('base64url');setCookie(res,req,'kadr_tiktok_state',state,600,'/api/tiktok/callback');
+    const authorize=new URL('https://www.tiktok.com/v2/auth/authorize/');authorize.searchParams.set('client_key',tikTokConfig().clientKey);authorize.searchParams.set('scope','user.info.basic,video.publish');authorize.searchParams.set('response_type','code');authorize.searchParams.set('redirect_uri',tikTokConfig().redirectUri);authorize.searchParams.set('state',state);authorize.searchParams.set('disable_auto_auth','1');res.writeHead(302,{Location:authorize.href,'Cache-Control':'no-store'});return res.end();
+  }
+  if(req.method==='GET'&&url.pathname==='/api/tiktok/callback')return handleTikTokCallback(req,res,url);
+  if(req.method==='POST'&&url.pathname==='/api/tiktok/disconnect'){
+    if(!sameOrigin(req))return send(res,403,{error:'Запрос должен идти с сайта приложения.'});
+    const sid=validTikTokSessionId(cookies(req).kadr_tiktok),session=await currentTikTokSession(req,res).catch(()=>null),cfg=tikTokConfig();if(session&&tikTokReady())await fetch('https://open.tiktokapis.com/v2/oauth/revoke/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Cache-Control':'no-cache'},body:new URLSearchParams({client_key:cfg.clientKey,client_secret:cfg.clientSecret,token:session.accessToken})}).catch(()=>{});if(sid)tikTokSessions.delete(sid);clearTikTokCookies(req,res);return send(res,200,{ok:true});
+  }
   if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, localCookies: ALLOW_BROWSER_COOKIES });
   if (req.method === 'POST' && url.pathname === '/api/cut') return processVideo(req, res);
   if (req.method === 'POST' && url.pathname === '/api/cut-file') return processUploadedVideo(req, res);
