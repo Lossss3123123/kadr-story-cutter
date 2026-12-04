@@ -188,8 +188,10 @@ async function processVideo(req, res) {
     const mime = match[1], imageExt = ({ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov' })[mime];
     const bannerWidthPct = Number(body.bannerWidthPct) || 58;
     const bannerHeightPct = Number(body.bannerHeightPct) || 20;
+    const bannerX = Number(body.bannerX) || 21;
+    const bannerY = Number(body.bannerY) || 4;
     
-    startJob(res, { url, seconds, placement: body.placement, captions, cookieBrowser, aspect: body.aspect, image, imageExt, bannerAnimated: mime==='image/gif'||mime.startsWith('video/'), bannerWidthPct, bannerHeightPct });
+    startJob(res, { url, seconds, placement: body.placement, captions, cookieBrowser, aspect: body.aspect, image, imageExt, bannerAnimated: mime==='image/gif'||mime.startsWith('video/'), bannerWidthPct, bannerHeightPct, bannerX, bannerY });
   } catch (e) {
     send(res, 400, { error: String(e.message || 'Ошибка обработки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
   }
@@ -197,7 +199,7 @@ async function processVideo(req, res) {
 
 function startJob(res, input) {
   const id = randomUUID();
-  const job = { id, status: 'working', message: 'Задание создано…', progress: 1, clips: [] };
+  const job = { id, status: 'working', message: 'Задание создано…', progress: 1, clips: [], seconds: input.seconds };
   downloadGate.active = true;
   activeJobs.set(id, job);
   send(res, 202, { jobId: id });
@@ -222,8 +224,10 @@ async function processUploadedVideo(req, res) {
     
     const bannerWidthPct = Number(options.bannerWidthPct) || 58;
     const bannerHeightPct = Number(options.bannerHeightPct) || 20;
+    const bannerX = Number(options.bannerX) || 21;
+    const bannerY = Number(options.bannerY) || 4;
     
-    startJob(res, { sourcePath: videoPath, bannerPath, seconds, placement: options.placement, captions, aspect: options.aspect, bannerAnimated: banner.type==='image/gif'||banner.type.startsWith('video/'), bannerWidthPct, bannerHeightPct });
+    startJob(res, { sourcePath: videoPath, bannerPath, seconds, placement: options.placement, captions, aspect: options.aspect, bannerAnimated: banner.type==='image/gif'||banner.type.startsWith('video/'), bannerWidthPct, bannerHeightPct, bannerX, bannerY });
   } catch (error) {
     fs.rm(jobDir, { recursive: true, force: true }, () => {});
     send(res, 400, { error: String(error.message || 'Ошибка загрузки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
@@ -275,10 +279,19 @@ async function executeJob(job, input) {
     
     const bannerWidthPct = Number(input.bannerWidthPct) || 58;
     const bannerHeightPct = Number(input.bannerHeightPct) || 20;
+    const bannerX = Number(input.bannerX) || 21;
+    const bannerY = Number(input.bannerY) || 4;
     const bW = Math.round(width * (bannerWidthPct / 100));
     const bH = Math.round(height * (bannerHeightPct / 100));
-    const margin = Math.round(height * 0.04);
-    const placementY = (input.placement === 'bottom' && !input.captions) ? `H-h-${margin}` : `${margin}`;
+    
+    let placementY;
+    if (input.placement === 'manual') {
+      placementY = Math.round(height * (bannerY / 100));
+    } else {
+      const margin = Math.round(height * 0.04);
+      placementY = (input.placement === 'bottom' && !input.captions) ? `H-h-${margin}` : `${margin}`;
+    }
+    const placementX = input.placement === 'manual' ? Math.round(width * (bannerX / 100)) : '(W-w)/2';
 
     let subtitleFiles = fs.readdirSync(jobDir).filter(n => /\.(vtt|srt|ass)$/i.test(n));
     if (input.captions && input.sourcePath && !subtitleFiles.length) {
@@ -305,7 +318,7 @@ async function executeJob(job, input) {
     }
     
     filters.push(`[1:v]fps=30,scale=w=${bW}:h=${bH}:force_original_aspect_ratio=decrease[logo]`);
-    filters.push(`${base}[logo]overlay=x=(W-w)/2:y=${placementY}[v]`);
+    filters.push(`${base}[logo]overlay=x=${placementX}:y=${placementY}[v]`);
     
     if (subtitles) filters.push(`[v]subtitles=filename='${subtitles}':force_style='FontName=DejaVu Sans,FontSize=22,Outline=2,Shadow=1,MarginV=42'[outv]`);
     
@@ -320,8 +333,11 @@ async function executeJob(job, input) {
       ffmpegText = (ffmpegText + chunk).slice(-4000);
       const m = [...ffmpegText.matchAll(/out_time_us=(\d+)/g)].at(-1);
       if (m) {
-        const pct = Math.min(99, Number(m[1]) / 1e6 / duration * 51);
-        update('Кодирую видео одним проходом… ' + Math.floor(Number(m[1]) / 1e6) + ' / ' + Math.ceil(duration) + ' сек', 48 + pct);
+        const doneSec = Number(m[1]) / 1e6;
+        const pct = Math.min(99, doneSec / duration * 51);
+        const currentPart = Math.min(count, Math.floor(doneSec / input.seconds) + 1);
+        const readyClips = fs.readdirSync(jobDir).filter(n => /^clip-\d{3}\.mp4$/.test(n)).length;
+        update(`Кодирую одним проходом… Часть ${currentPart} из ${count} · ${Math.floor(doneSec)} / ${Math.ceil(duration)} сек · готовых файлов: ${readyClips}`, 48 + pct);
       }
     });
     
@@ -336,7 +352,6 @@ async function executeJob(job, input) {
   }
 }
 
-// --- TikTok OAuth & Server Routing (без изменений в логике, только для полноты файла) ---
 function tikTokConfig(){return{clientKey:process.env.TIKTOK_CLIENT_KEY||'',clientSecret:process.env.TIKTOK_CLIENT_SECRET||'',sessionSecret:process.env.TIKTOK_SESSION_SECRET||'',redirectUri:process.env.TIKTOK_REDIRECT_URI||'https://kadr-story-cutter.onrender.com/api/tiktok/callback'}}
 function tikTokReady(){const c=tikTokConfig();return Boolean(c.clientKey&&c.clientSecret&&c.sessionSecret&&c.redirectUri.startsWith('https://'))}
 function cookies(req){return Object.fromEntries(String(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf('=');return i<0?[x,'']:[x.slice(0,i),decodeURIComponent(x.slice(i+1))]}))}
@@ -371,9 +386,32 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && url.pathname === '/api/cut-file') return processUploadedVideo(req, res);
   const statusMatch = /^\/api\/jobs\/([0-9a-f-]{36})$/.exec(url.pathname);
   if (req.method === 'GET' && statusMatch) {
-    const job=activeJobs.get(statusMatch[1]);
-    if(!job)return send(res,404,{error:'Задание не найдено. Оно могло исчезнуть после перезапуска сервера.'});
-    return send(res,200,{status:job.status,message:job.message,progress:job.progress,clips:job.clips,duration:job.duration,error:job.error});
+    const job = activeJobs.get(statusMatch[1]);
+    if (!job) return send(res, 404, { error: 'Задание не найдено. Оно могло исчезнуть после перезапуска сервера.' });
+    
+    if (job.status === 'working') {
+      const jobDir = path.join(JOBS, job.id);
+      if (fs.existsSync(jobDir)) {
+        const files = fs.readdirSync(jobDir)
+          .filter(n => /^clip-\d{3}\.mp4$/.test(n))
+          .sort();
+        if (files.length !== job.clips.length) {
+          const dur = job.duration || 0;
+          const sec = job.seconds || 60;
+          job.clips = files.map((f, i) => ({
+            index: i + 1,
+            start: formatTime(i * sec),
+            end: formatTime(Math.min((i + 1) * sec, dur || (i + 1) * sec)),
+            url: '/jobs/' + job.id + '/' + f
+          }));
+        }
+      }
+    }
+    
+    return send(res, 200, {
+      status: job.status, message: job.message, progress: job.progress,
+      clips: job.clips, duration: job.duration, error: job.error
+    });
   }
   const job = /^\/jobs\/([0-9a-f-]{36})\/(clip-\d{3}\.mp4)$/.exec(url.pathname);
   if (req.method === 'GET' && job) {
