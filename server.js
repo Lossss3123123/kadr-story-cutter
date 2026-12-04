@@ -52,6 +52,99 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
+const MAX_VIDEO_UPLOAD = 1024 * 1024 * 1024;
+function receiveUpload(req, dir) {
+  return new Promise((resolve, reject) => {
+    const type = req.headers['content-type'] || '';
+    const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
+    if (!/^multipart\/form-data/i.test(type) || !boundary) return reject(new Error('Не удалось прочитать загрузку. Выберите файл и повторите попытку.'));
+    const marker = Buffer.from(`\r\n--${boundary[1] || boundary[2]}`);
+    let buffer = Buffer.alloc(0), state = 'first', current = null, ended = false, settled = false, total = 0;
+    let videoPath = '', videoBytes = 0, banner = null, optionsText = '';
+    const parts = new Map();
+    const fail = error => { if (settled) return; settled = true; if (current?.fd != null) { try { fs.closeSync(current.fd); } catch {} } reject(error); };
+    const consumePart = data => {
+      if (!current || !data.length) return;
+      if (current.name === 'video') {
+        videoBytes += data.length;
+        if (videoBytes > MAX_VIDEO_UPLOAD) throw new Error('Файл больше 1 ГБ. Уменьшите видео и попробуйте снова.');
+        fs.writeSync(current.fd, data);
+      } else {
+        current.chunks.push(data); current.size += data.length;
+        if (current.size > (current.name === 'banner' ? 8 * 1024 * 1024 : 100 * 1024)) throw new Error('Слишком большой файл баннера или настройки.');
+      }
+    };
+    const finishPart = () => {
+      if (!current) return;
+      if (current.fd != null) { fs.closeSync(current.fd); current.fd = null; }
+      else {
+        const value = Buffer.concat(current.chunks);
+        if (current.name === 'banner') banner = { data: value, type: current.type, filename: current.filename };
+        else parts.set(current.name, value.toString('utf8'));
+      }
+      current = null;
+    };
+    const pump = final => {
+      try {
+        while (true) {
+          if (state === 'first') {
+            const start = Buffer.from(`--${boundary[1] || boundary[2]}\r\n`);
+            if (buffer.length < start.length) break;
+            if (!buffer.subarray(0, start.length).equals(start)) throw new Error('Некорректный формат загруженного файла.');
+            buffer = buffer.subarray(start.length); state = 'headers';
+          } else if (state === 'headers') {
+            const end = buffer.indexOf('\r\n\r\n');
+            if (end < 0) { if (buffer.length > 8192) throw new Error('Слишком длинный заголовок файла.'); break; }
+            const headerText = buffer.subarray(0, end).toString('utf8'); buffer = buffer.subarray(end + 4);
+            const disp = /content-disposition:\s*form-data;([^\r\n]+)/i.exec(headerText)?.[1] || '';
+            const name = /name="([^"]+)"/i.exec(disp)?.[1] || '';
+            const filename = /filename="([^"]*)"/i.exec(disp)?.[1] || '';
+            const partType = /content-type:\s*([^\r\n]+)/i.exec(headerText)?.[1]?.trim() || '';
+            if (name === 'video' && filename) {
+              const ext = path.extname(filename).toLowerCase();
+              if (!['.mp4', '.mov', '.m4v', '.webm', '.mkv'].includes(ext)) throw new Error('Поддерживаются видео MP4, MOV, M4V, WebM и MKV.');
+              videoPath = path.join(dir, `uploaded${ext}`);
+              current = { name, type: partType, filename, fd: fs.openSync(videoPath, 'w'), size: 0 };
+            } else current = { name, type: partType, filename, fd: null, chunks: [], size: 0 };
+            state = 'body';
+          } else if (state === 'body') {
+            const at = buffer.indexOf(marker);
+            if (at >= 0) { consumePart(buffer.subarray(0, at)); buffer = buffer.subarray(at + marker.length); finishPart(); state = 'afterBoundary'; }
+            else {
+              const safe = buffer.length - marker.length - 2;
+              if (safe > 0) { consumePart(buffer.subarray(0, safe)); buffer = buffer.subarray(safe); }
+              break;
+            }
+          } else if (state === 'afterBoundary') {
+            if (buffer.length < 2) break;
+            if (buffer[0] === 45 && buffer[1] === 45) { buffer = buffer.subarray(2); state = 'done'; }
+            else if (buffer[0] === 13 && buffer[1] === 10) { buffer = buffer.subarray(2); state = 'headers'; }
+            else throw new Error('Некорректная граница частей загрузки.');
+          } else if (state === 'done') break;
+        }
+        if (final && state !== 'done') throw new Error('Загрузка оборвалась до завершения файла.');
+      } catch (error) { fail(error); }
+    };
+    req.on('data', chunk => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > MAX_VIDEO_UPLOAD + 9 * 1024 * 1024) return fail(new Error('Файл больше 1 ГБ. Уменьшите видео и попробуйте снова.'));
+      buffer = Buffer.concat([buffer, chunk]); pump(false);
+    });
+    req.on('end', () => {
+      if (settled) return;
+      ended = true; pump(true);
+      if (settled) return;
+      try {
+        const opts = JSON.parse(parts.get('options') || '{}');
+        if (!videoPath || !videoBytes) throw new Error('В загрузке не найден видеофайл.');
+        if (!banner?.data?.length) throw new Error('Загрузите и выберите профиль баннера.');
+        settled = true; resolve({ videoPath, videoBytes, banner, options: opts });
+      } catch (error) { fail(error); }
+    });
+    req.on('error', fail);
+  });
+}
 function validateYoutube(value) {
   let u;
   try { u = new URL(value); } catch { throw new Error('Проверьте ссылку на YouTube.'); }
@@ -85,14 +178,40 @@ async function processVideo(req, res) {
     const image = Buffer.from(match[2], 'base64');
     if (!image.length || image.length > 8 * 1024 * 1024) throw new Error('Баннер должен быть меньше 8 МБ.');
 
-    const id = randomUUID();
-    const job = { id, status: 'working', message: 'Задание создано…', progress: 1, clips: [] };
-    downloadGate.active = true;
-    activeJobs.set(id, job);
-    send(res, 202, { jobId: id });
-    void executeJob(job, { url, seconds, placement: body.placement, captions, cookieBrowser, image, imageExt: match[1] === 'jpeg' ? 'jpg' : match[1] }).finally(() => { downloadGate.active = false; });
+    startJob(res, { url, seconds, placement: body.placement, captions, cookieBrowser, image, imageExt: match[1] === 'jpeg' ? 'jpg' : match[1] });
   } catch (e) {
     send(res, 400, { error: String(e.message || 'Ошибка обработки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
+  }
+}
+
+function startJob(res, input) {
+  const id = randomUUID();
+  const job = { id, status: 'working', message: 'Задание создано…', progress: 1, clips: [] };
+  downloadGate.active = true;
+  activeJobs.set(id, job);
+  send(res, 202, { jobId: id });
+  void executeJob(job, input).finally(() => { downloadGate.active = false; });
+}
+
+async function processUploadedVideo(req, res) {
+  const id = randomUUID(), jobDir = path.join(JOBS, id);
+  try {
+    if (downloadGate.active) throw new Error('Уже обрабатывается другое видео. Дождитесь его завершения и попробуйте снова.');
+    fs.mkdirSync(jobDir, { recursive: true });
+    const { videoPath, banner, options } = await receiveUpload(req, jobDir);
+    const missing = ['ffmpeg', 'ffprobe'].filter(name => !BIN[name]);
+    if (missing.length) throw new Error(`Не найдены программы: ${missing.join(', ')}. Запустите start.bat или используйте настроенный сервис.`);
+    if (downloadGate.active) throw new Error('Уже обрабатывается другое видео. Дождитесь его завершения и попробуйте снова.');
+    const seconds = Number(options.seconds), captions = options.captions === true;
+    if (!Number.isFinite(seconds) || seconds < 5 || seconds > 3600) throw new Error('Длительность части должна быть от 5 до 3600 секунд.');
+    const ext = ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' })[banner.type];
+    if (!ext) throw new Error('Баннер должен быть в формате PNG, JPG или WebP.');
+    if (banner.data.length > 8 * 1024 * 1024) throw new Error('Баннер должен быть меньше 8 МБ.');
+    const bannerPath = path.join(jobDir, `banner.${ext}`); fs.writeFileSync(bannerPath, banner.data);
+    startJob(res, { sourcePath: videoPath, bannerPath, seconds, placement: options.placement, captions });
+  } catch (error) {
+    fs.rm(jobDir, { recursive: true, force: true }, () => {});
+    send(res, 400, { error: String(error.message || 'Ошибка загрузки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
   }
 }
 
@@ -101,8 +220,10 @@ async function executeJob(job, input) {
   const update = (message, progress) => { job.message=message; job.progress=Math.max(job.progress,Math.min(99,progress)); };
   try {
     fs.mkdirSync(jobDir, { recursive: true });
-    const bannerPath = path.join(jobDir, `banner.${input.imageExt}`);
-    fs.writeFileSync(bannerPath, input.image);
+    const bannerPath = input.bannerPath || path.join(jobDir, `banner.${input.imageExt}`);
+    if (input.image) fs.writeFileSync(bannerPath, input.image);
+    let source = input.sourcePath;
+    if (!source) {
     const template = path.join(jobDir, 'source.%(ext)s');
     update('Скачиваю видео с YouTube…', 2);
     let downloadText='';
@@ -123,10 +244,11 @@ async function executeJob(job, input) {
       }
       throw e;
     }
-    const source = fs.readdirSync(jobDir).map(n => path.join(jobDir, n)).find(p => /^source\./.test(path.basename(p)) && ['.mp4', '.mkv', '.webm', '.mov'].includes(path.extname(p).toLowerCase()));
+    source = fs.readdirSync(jobDir).map(n => path.join(jobDir, n)).find(p => /^source\./.test(path.basename(p)) && ['.mp4', '.mkv', '.webm', '.mov'].includes(path.extname(p).toLowerCase()));
+    }
     if (!source) throw new Error('YouTube не вернул видео. Возможно, ролик закрыт, ограничен или требует входа.');
 
-    update('Проверяю длительность и готовлю равные части…', 47);
+    update(input.sourcePath ? 'Проверяю загруженный видеофайл…' : 'Проверяю длительность и готовлю равные части…', input.sourcePath ? 6 : 47);
     const probe = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=width,height', '-select_streams', 'v:0', '-of', 'json', source], jobDir);
     const info = JSON.parse(probe);
     const duration = Number(info.format?.duration);
@@ -136,7 +258,14 @@ async function executeJob(job, input) {
     const count = Math.ceil(duration / input.seconds);
     if (count > 240) throw new Error('Слишком много частей. Увеличьте длительность одного клипа.');
     const placement = input.placement === 'bottom' && !input.captions ? 'H-h-12' : 'H*0.035';
-    const subtitleFiles = fs.readdirSync(jobDir).filter(n => /\.(vtt|srt|ass)$/i.test(n));
+    let subtitleFiles = fs.readdirSync(jobDir).filter(n => /\.(vtt|srt|ass)$/i.test(n));
+    if (input.captions && input.sourcePath && !subtitleFiles.length) {
+      try {
+        const tracks = JSON.parse(await run('ffprobe', ['-v', 'error', '-select_streams', 's', '-show_entries', 'stream=index:stream_tags=language', '-of', 'json', source], jobDir)).streams || [];
+        const track = tracks.find(s => /^(ru|rus|en|eng)$/i.test(s.tags?.language || '')) || tracks[0];
+        if (track) { await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', source, '-map', `0:${track.index}`, '-c:s', 'srt', path.join(jobDir, 'embedded.srt')], jobDir); subtitleFiles = ['embedded.srt']; }
+      } catch {}
+    }
     const subtitles = input.captions ? subtitleFiles.find(n => /\.ru(?:[-.]|$)/i.test(n)) || subtitleFiles.find(n => /\.en(?:[-.]|$)/i.test(n)) : null;
     if (input.captions && !subtitles) throw new Error('Для этого видео не найдены русские или английские субтитры. Выключите настройку или выберите видео с доступными дорожками.');
     const overlayFilter = `[1:v]scale=w=${Math.round(width * 0.58)}:h=${Math.round(height * 0.20)}:force_original_aspect_ratio=decrease[logo];[0:v][logo]overlay=x=(W-w)/2:y=${placement}:shortest=1[v]`;
@@ -163,6 +292,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, localCookies: ALLOW_BROWSER_COOKIES });
   if (req.method === 'POST' && url.pathname === '/api/cut') return processVideo(req, res);
+  if (req.method === 'POST' && url.pathname === '/api/cut-file') return processUploadedVideo(req, res);
   const statusMatch = /^\/api\/jobs\/([0-9a-f-]{36})$/.exec(url.pathname);
   if (req.method === 'GET' && statusMatch) {
     const job=activeJobs.get(statusMatch[1]);
@@ -183,3 +313,5 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404); res.end('Not found');
 });
 server.listen(PORT, HOST, () => console.log(`Кадр открыт: http://localhost:${PORT}`));
+server.requestTimeout = 60 * 60 * 1000;
+server.timeout = 0;
