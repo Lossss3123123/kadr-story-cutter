@@ -1,80 +1,1020 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Кадр — умная нарезка историй</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--bg:#101112;--panel:#17191a;--panel2:#1d2021;--line:#2b2e2f;--muted:#888e8f;--text:#f2f1eb;--lime:#d5fa72;--orange:#ff9a62;--blue:#91baff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer;color:inherit}.app{max-width:1440px;margin:auto;padding:0 30px 40px}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;font:800 20px Manrope,sans-serif;letter-spacing:-.8px}.logo{width:30px;height:30px;border-radius:10px;background:var(--lime);display:grid;place-items:center;color:#161914;font-weight:800}.brand span{color:var(--muted);font:500 12px 'DM Sans';letter-spacing:0;margin-left:8px}.top-right{display:flex;align-items:center;gap:22px;color:#aaa}.avatar{width:34px;height:34px;border-radius:50%;background:#403a31;display:grid;place-items:center;color:#ffd09d;font-weight:700}.layout{display:grid;grid-template-columns:220px 1fr;gap:40px;padding-top:34px}.side{padding-top:3px}.project-label{color:#747a7b;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;margin:15px 0 13px 11px}.nav{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:9px;color:#9da1a0;margin-bottom:4px}.nav.active{background:#262a25;color:var(--lime)}.nav .ico{font-size:17px;width:18px;text-align:center}.side-note{margin:45px 8px 0;padding:16px;background:#191c18;border:1px solid #30372a;border-radius:12px;color:#b1b5a6;font-size:12px;line-height:1.6}.side-note b{display:block;color:var(--lime);font-size:12px;margin-bottom:5px}.main{max-width:1070px}.eyebrow{color:var(--lime);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin:8px 0 10px}.title-row{display:flex;justify-content:space-between;align-items:end;margin-bottom:26px}.title-row h1{font:700 30px Manrope;margin:0;letter-spacing:-1px}.title-row p{color:#8d9292;margin:7px 0 0}.step{color:#8b9090;font-size:12px}.step strong{color:var(--lime)}.source-card,.settings,.results{background:var(--panel);border:1px solid var(--line);border-radius:14px}.source-card{padding:21px 22px;margin-bottom:17px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.section-head h2{margin:0;font:700 15px Manrope}.small{font-size:12px;color:#818788}.url-row{display:flex;gap:10px}.url-input{height:48px;flex:1;background:#101213;border:1px solid #323637;border-radius:9px;color:#ecece5;padding:0 15px;outline:none}.url-input:focus{border-color:#839c4d}.url-input::placeholder{color:#686e6e}.primary{border:0;border-radius:9px;background:var(--lime);color:#1b2112;padding:0 19px;font-weight:700;white-space:nowrap}.primary:hover{background:#e2ff9b}.source-meta{display:flex;align-items:center;gap:9px;margin-top:13px;color:#858b8a;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#858b8a}.demo{color:#c2d987;border-bottom:1px dashed #657344;cursor:pointer;margin-left:auto}.settings{padding:19px 22px;margin-bottom:20px}.setting-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}.setting{padding:12px 16px;border-right:1px solid var(--line)}.setting:first-child{padding-left:0}.setting:last-child{border:0}.setting-title{font-weight:600;margin-bottom:5px}.setting-desc{font-size:11px;color:#858b8a;line-height:1.45;max-width:220px}.switch{position:relative;width:36px;height:21px;border-radius:20px;background:#3c4140;display:inline-block;vertical-align:middle;margin-left:8px;transition:.2s}.switch:after{content:'';position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:#c9ceca;transition:.2s}.switch.on{background:#728e3e}.switch.on:after{left:18px;background:#f2ffd7}.setting-head{display:flex;align-items:center;justify-content:space-between}.select{background:#111415;border:1px solid #343839;color:#ddd;border-radius:6px;padding:6px 9px;font-size:11px;margin-top:9px}.results{padding:20px 22px}.results-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.results-top h2{font:700 15px Manrope;margin:0}.results-top h2 span{color:#777e7f;font-weight:500;font:12px 'DM Sans';margin-left:8px}.action-link{background:none;border:0;color:#adb68e;font-size:12px}.clip{display:grid;grid-template-columns:218px 1fr 105px;gap:17px;padding:14px 0;border-top:1px solid #292d2e}.thumb{height:122px;border-radius:9px;position:relative;overflow:hidden;background:linear-gradient(145deg,#413626,#161b1e 55%,#292b25)}.thumb:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 38%,#e0a65f55,transparent 37%),linear-gradient(0deg,#0008,transparent 60%)}.thumb.two{background:linear-gradient(135deg,#33434a,#1b2222 50%,#47392b)}.thumb.three{background:linear-gradient(140deg,#4a332c,#26221e 50%,#363d36)}.scene{position:absolute;left:15px;bottom:24px;font:700 10px Manrope;color:#ffffffb5;letter-spacing:1.3px}.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border:1px solid #ffffff99;border-radius:50%;background:#0005;display:grid;place-items:center;padding-left:2px}.duration{position:absolute;right:8px;bottom:8px;background:#000b;border-radius:4px;padding:3px 6px;font-size:10px}.clip-info{padding:3px 0}.clip-title{font:700 14px Manrope;margin:0 0 6px}.clip-desc{color:#9da2a1;font-size:12px;line-height:1.5;margin:0 0 10px;max-width:520px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:10px;color:#b6c28f;background:#292e22;padding:4px 7px;border-radius:4px}.chip.blue{color:#aecbfa;background:#202a38}.chip.orange{color:#ffc09c;background:#35271f}.clip-time{font-size:11px;color:#858b8b;margin-top:1px}.score{color:var(--lime);font-size:11px;font-weight:700;margin-top:11px}.clip-actions{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}.outline{border:1px solid #3a3e3f;background:#1a1c1d;border-radius:7px;padding:8px;color:#daddd8;font-size:11px}.outline:hover{border-color:#82964c}.export{background:var(--lime);color:#1b2112;border:0;border-radius:7px;padding:9px;font-weight:700;font-size:11px}.clip:last-child{padding-bottom:3px}.banner-preview{height:28px;border:1px dashed #b9834b;color:#dca978;background:linear-gradient(90deg,#271e18,#30251c);font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:4px;margin-top:8px}.status{margin-top:14px;color:#858c8a;font-size:11px;min-height:16px}.status b{color:var(--lime)}.footer{border-top:1px solid #282b2c;margin-top:28px;padding-top:15px;display:flex;justify-content:space-between;color:#707777;font-size:11px}.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#e1ffa0;color:#18200e;padding:11px 17px;border-radius:8px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:900px){.app{padding:0 18px}.layout{grid-template-columns:1fr;gap:15px}.side{display:flex;gap:5px;overflow:auto;padding:0}.project-label,.side-note{display:none}.nav{white-space:nowrap;padding:9px}.setting-grid{grid-template-columns:1fr}.setting,.setting:first-child{border-right:0;border-bottom:1px solid var(--line);padding:12px 0}.setting:last-child{border:0}.clip{grid-template-columns:150px 1fr 82px;gap:12px}.thumb{height:100px}.clip-desc{font-size:11px}.top-right>span{display:none}}@media(max-width:600px){.app{padding:0 13px}.topbar{height:62px}.title-row h1{font-size:25px}.title-row{align-items:start}.step{display:none}.url-row{flex-direction:column}.primary{height:44px}.source-card,.settings,.results{padding:16px}.clip{grid-template-columns:1fr 75px}.thumb{grid-column:1/-1;height:155px}.clip-info{grid-column:1}.clip-actions{grid-column:2;grid-row:2}.clip-title{font-size:13px}.results-top{align-items:flex-start}.footer{gap:10px}.footer span:last-child{display:none}}
-.local-work{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}.local-work h2{font:700 16px Manrope;margin:0 0 5px}.local-work .lead{color:#929897;font-size:12px;margin:0 0 18px}.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.drop{min-height:100px;border:1px dashed #464c48;border-radius:10px;background:#121515;padding:17px;display:flex;flex-direction:column;justify-content:center;gap:7px;cursor:pointer}.drop:hover{border-color:#849b52}.drop b{font-size:13px}.drop span{font-size:11px;color:#858d89}.drop input{display:none}.controls-row{display:flex;align-items:end;gap:12px;margin-top:14px;flex-wrap:wrap}.control-label{display:flex;flex-direction:column;gap:7px;color:#a8adab;font-size:11px}.control-label input,.control-label select{height:39px;background:#101314;border:1px solid #343939;color:#eee;border-radius:7px;padding:0 10px}.control-label input[type=number]{width:130px}.control-label select{min-width:210px}.process-btn{height:40px}.check-option{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 11px;border:1px solid #343939;border-radius:8px;background:#101314;color:#e5e9e6;font-size:12px;cursor:pointer}.check-option input{width:17px;height:17px;accent-color:#d5fa72}.check-option small{color:#89918d;font-size:10px}.local-cookies{min-width:180px}.local-note{font-size:11px;line-height:1.6;color:#858c89;margin-top:13px}.file-state{margin-top:12px;font-size:12px;color:#a5ad9f}.job-progress{height:6px;background:#292e2d;border-radius:5px;margin:14px 0 6px;overflow:hidden;display:none}.job-progress i{display:block;background:var(--lime);height:100%;width:0;transition:width .2s}.job-state{font-size:11px;color:#9ea5a1;min-height:15px}.real-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}.real-clip{background:#111414;border:1px solid #303635;border-radius:9px;padding:12px}.real-clip b{display:block;font-size:12px;margin-bottom:5px}.real-clip span{display:block;color:#8e9692;font-size:10px;margin-bottom:10px}.real-clip a{display:inline-block;text-decoration:none;color:#1b2112;background:var(--lime);padding:7px 10px;border-radius:6px;font-size:11px;font-weight:700}.preview-wrap{position:relative;margin-top:12px;display:none;max-width:420px}.preview-wrap video{width:100%;border-radius:8px;background:#070808}.banner-overlay{position:absolute;left:50%;transform:translateX(-50%);top:7%;width:52%;max-height:22%;object-fit:contain;display:none;filter:drop-shadow(0 2px 5px #000);pointer-events:none}
-.source-card{display:block}.settings,.results{display:none}
-.banner-library{margin-top:14px;border-top:1px solid #303535;padding-top:14px}.banner-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-top:10px}.banner-item{position:relative;border:1px solid #343a37;background:#111414;border-radius:9px;padding:8px;cursor:pointer}.banner-item.selected{border-color:var(--lime);box-shadow:0 0 0 1px #d5fa7240}.banner-item img,.banner-item video{width:100%;height:64px;object-fit:contain;background:#0b0d0d;border-radius:5px}.banner-item .bn-name{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}.banner-item button{border:0;background:#272c2a;color:#aab0ac;border-radius:5px;padding:4px 6px;font-size:10px;margin:6px 4px 0 0}.banner-item .pick{color:#d5fa72}.library-head{display:flex;align-items:center;justify-content:space-between}.library-head b{font-size:12px}.library-head small{color:#818986}.result-link{color:var(--lime);text-decoration:none;font-size:12px}
-@media(max-width:600px){.upload-grid{grid-template-columns:1fr}.local-work{padding:16px}.control-label select{min-width:190px}}
-.source-modes{display:flex;gap:8px;margin:-3px 0 14px}.source-mode{height:35px;padding:0 13px;border:1px solid #343939;border-radius:7px;background:#111415;color:#aeb5b1;font-size:12px}.source-mode.active{background:#293024;border-color:#82964c;color:var(--lime)}.source-file{display:none}.source-file .drop{max-width:100%;min-height:86px}.source-hint{font-size:11px;line-height:1.55;color:#858c89;margin-top:10px} .nav{width:100%;border:0;background:transparent;text-align:left;font:inherit}.nav:hover{background:#202321;color:var(--lime)}.panel-view{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}.panel-view h2{font:700 18px Manrope;margin:0 0 7px}.panel-view>p{color:#929897;font-size:12px;margin:0 0 18px}.view-list{display:grid;gap:10px}.view-card{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px;border:1px solid var(--line);border-radius:10px;background:#121515}.view-card-main{min-width:0}.view-card-main b{display:block;margin-bottom:5px}.view-card-main small{color:#929897;display:block;line-height:1.6;overflow-wrap:anywhere}.view-actions{display:flex;gap:8px;flex-wrap:wrap}.view-actions button,.view-actions a{background:#252a26;border:1px solid #363c37;color:#dce1d9;border-radius:7px;padding:8px 10px;font-size:11px;text-decoration:none;white-space:nowrap}.view-actions .accent{background:var(--lime);color:#1b2112;border:0;font-weight:700}.redirect-hint{display:block;margin-top:9px;color:#b3b8ac;overflow-wrap:anywhere}.redirect-hint code{color:#e5e9df}.tiktok-connect-actions{margin-top:12px}.publish-note{background:#1c2118;border:1px solid #3a472e;padding:13px;border-radius:9px;color:#aeb69c;font-size:12px;line-height:1.6;margin-bottom:16px}.publish-note b{color:var(--lime)}.plan-caption-label{display:flex;flex-direction:column;gap:8px;margin:16px 0}.plan-caption-label textarea{resize:vertical;background:#111415;border:1px solid #343839;color:#e7e9e4;border-radius:8px;padding:11px;font:inherit;line-height:1.5}.plan-list-title{font:600 13px Manrope;margin:23px 0 11px}.empty-view{padding:26px;text-align:center;color:#858b8a;border:1px dashed #3b4140;border-radius:10px}@media(max-width:650px){.view-card{align-items:flex-start;flex-direction:column}}
+:root{--bg:#0f1011;--panel:#161819;--panel2:#1c1f20;--line:#2a2d2e;--muted:#888e8f;--text:#f2f1eb;--lime:#d5fa72;--orange:#ff9a62;--blue:#91baff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif;min-height:100vh;scroll-behavior:smooth}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit;transition:all 0.2s ease-in-out}
+.app{max-width:1440px;margin:auto;padding:0 30px 40px}
+.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font:800 20px Manrope,sans-serif;letter-spacing:-.8px}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--lime);display:grid;place-items:center;color:#161914;font-weight:800;font-size:18px}
+.brand span{color:var(--muted);font:500 12px 'DM Sans';letter-spacing:0;margin-left:8px}
+.top-right{display:flex;align-items:center;gap:22px;color:#aaa}
+.avatar{width:34px;height:34px;border-radius:50%;background:#403a31;display:grid;place-items:center;color:#ffd09d;font-weight:700}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:40px;padding-top:34px}
+.side{padding-top:3px}
+.project-label{color:#747a7b;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;margin:15px 0 13px 11px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:9px;color:#9da1a0;margin-bottom:4px;width:100%;border:0;background:transparent;text-align:left}
+.nav:hover{background:#202321;color:var(--lime)}
+.nav.active{background:#262a25;color:var(--lime)}
+.nav .ico{font-size:17px;width:18px;text-align:center}
+.side-note{margin:45px 8px 0;padding:16px;background:#191c18;border:1px solid #30372a;border-radius:12px;color:#b1b5a6;font-size:12px;line-height:1.6}
+.side-note b{display:block;color:var(--lime);font-size:12px;margin-bottom:5px}
+.main{max-width:1070px}
+.eyebrow{color:var(--lime);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin:8px 0 10px}
+.title-row{display:flex;justify-content:space-between;align-items:end;margin-bottom:26px}
+.title-row h1{font:700 30px Manrope;margin:0;letter-spacing:-1px}
+.title-row p{color:#8d9292;margin:7px 0 0}
+.step{color:#8b9090;font-size:12px}
+.step strong{color:var(--lime)}
+.source-card,.settings,.results,.local-work,.panel-view{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.source-card{padding:21px 22px;margin-bottom:17px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-head h2{margin:0;font:700 15px Manrope}
+.small{font-size:12px;color:#818788}
+.url-row{display:flex;gap:10px}
+.url-input{height:48px;flex:1;background:#101213;border:1px solid #323637;border-radius:9px;color:#ecece5;padding:0 15px;outline:none;transition:border-color 0.2s}
+.url-input:focus{border-color:#839c4d}
+.url-input::placeholder{color:#686e6e}
+.primary{border:0;border-radius:9px;background:var(--lime);color:#1b2112;padding:0 19px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.primary:hover{background:#e2ff9b;box-shadow:0 0 15px rgba(213,250,114,0.3)}
+.primary:disabled{opacity:0.6;cursor:not-allowed;box-shadow:none}
+.source-meta{display:flex;align-items:center;gap:9px;margin-top:13px;color:#858b8a;font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:#858b8a}
+.settings{padding:19px 22px;margin-bottom:20px}
+.setting-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.setting{padding:12px 16px;border-right:1px solid var(--line)}
+.setting:first-child{padding-left:0}
+.setting:last-child{border:0}
+.setting-title{font-weight:600;margin-bottom:5px}
+.setting-desc{font-size:11px;color:#858b8a;line-height:1.45;max-width:220px}
+.switch{position:relative;width:36px;height:21px;border-radius:20px;background:#3c4140;display:inline-block;vertical-align:middle;margin-left:8px;transition:.2s}
+.switch:after{content:'';position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:#c9ceca;transition:.2s}
+.switch.on{background:#728e3e}
+.switch.on:after{left:18px;background:#f2ffd7}
+.setting-head{display:flex;align-items:center;justify-content:space-between}
+.select{background:#111415;border:1px solid #343839;color:#ddd;border-radius:6px;padding:6px 9px;font-size:11px;margin-top:9px}
+.results{padding:20px 22px}
+.results-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.results-top h2{font:700 15px Manrope;margin:0}
+.results-top h2 span{color:#777e7f;font-weight:500;font:12px 'DM Sans';margin-left:8px}
+.action-link{background:none;border:0;color:#adb68e;font-size:12px}
+.action-link:hover{color:var(--lime)}
+.clip{display:grid;grid-template-columns:218px 1fr 105px;gap:17px;padding:14px 0;border-top:1px solid #292d2e}
+.thumb{height:122px;border-radius:9px;position:relative;overflow:hidden;background:linear-gradient(145deg,#413626,#161b1e 55%,#292b25)}
+.thumb:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 38%,#e0a65f55,transparent 37%),linear-gradient(0deg,#0008,transparent 60%)}
+.thumb.two{background:linear-gradient(135deg,#33434a,#1b2222 50%,#47392b)}
+.thumb.three{background:linear-gradient(140deg,#4a332c,#26221e 50%,#363d36)}
+.scene{position:absolute;left:15px;bottom:24px;font:700 10px Manrope;color:#ffffffb5;letter-spacing:1.3px}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border:1px solid #ffffff99;border-radius:50%;background:#0005;display:grid;place-items:center;padding-left:2px;transition:transform 0.2s}
+.play:hover{transform:translate(-50%,-50%) scale(1.1)}
+.duration{position:absolute;right:8px;bottom:8px;background:#000b;border-radius:4px;padding:3px 6px;font-size:10px}
+.clip-info{padding:3px 0}
+.clip-title{font:700 14px Manrope;margin:0 0 6px}
+.clip-desc{color:#9da2a1;font-size:12px;line-height:1.5;margin:0 0 10px;max-width:520px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:10px;color:#b6c28f;background:#292e22;padding:4px 7px;border-radius:4px}
+.chip.blue{color:#aecbfa;background:#202a38}
+.chip.orange{color:#ffc09c;background:#35271f}
+.clip-time{font-size:11px;color:#858b8b;margin-top:1px}
+.score{color:var(--lime);font-size:11px;font-weight:700;margin-top:11px}
+.clip-actions{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
+.outline{border:1px solid #3a3e3f;background:#1a1c1d;border-radius:7px;padding:8px;color:#daddd8;font-size:11px}
+.outline:hover{border-color:#82964c;background:#222526}
+.export{background:var(--lime);color:#1b2112;border:0;border-radius:7px;padding:9px;font-weight:700;font-size:11px}
+.export:hover{background:#e2ff9b}
+.clip:last-child{padding-bottom:3px}
+.banner-preview{height:28px;border:1px dashed #b9834b;color:#dca978;background:linear-gradient(90deg,#271e18,#30251c);font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:4px;margin-top:8px}
+.status{margin-top:14px;color:#858c8a;font-size:11px;min-height:16px}
+.status b{color:var(--lime)}
+.footer{border-top:1px solid #282b2c;margin-top:28px;padding-top:15px;display:flex;justify-content:space-between;color:#707777;font-size:11px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#e1ffa0;color:#18200e;padding:11px 17px;border-radius:8px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:1000}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.local-work{padding:22px;margin-bottom:18px}
+.local-work h2{font:700 16px Manrope;margin:0 0 5px}
+.local-work .lead{color:#929897;font-size:12px;margin:0 0 18px}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.drop{min-height:100px;border:2px dashed #464c48;border-radius:10px;background:#121515;padding:17px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;cursor:pointer;transition:all 0.2s}
+.drop:hover,.drop.dragover{border-color:var(--lime);background:#1a1e15}
+.drop b{font-size:13px;color:var(--text)}
+.drop span{font-size:11px;color:#858d89;text-align:center}
+.drop input{display:none}
+.controls-row{display:flex;align-items:end;gap:12px;margin-top:14px;flex-wrap:wrap}
+.control-label{display:flex;flex-direction:column;gap:7px;color:#a8adab;font-size:11px}
+.control-label input,.control-label select{height:39px;background:#101314;border:1px solid #343939;color:#eee;border-radius:7px;padding:0 10px;outline:none;transition:border-color 0.2s}
+.control-label input:focus,.control-label select:focus{border-color:#839c4d}
+.control-label input[type=number]{width:130px}
+.control-label select{min-width:210px}
+.process-btn{height:40px}
+.check-option{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 11px;border:1px solid #343939;border-radius:8px;background:#101314;color:#e5e9e6;font-size:12px;cursor:pointer;transition:all 0.2s}
+.check-option:hover{border-color:#839c4d}
+.check-option input{width:17px;height:17px;accent-color:#d5fa72}
+.check-option small{color:#89918d;font-size:10px}
+.local-cookies{min-width:180px}
+.local-note{font-size:11px;line-height:1.6;color:#858c89;margin-top:13px}
+.file-state{margin-top:12px;font-size:12px;color:#a5ad9f}
+.job-progress{height:6px;background:#292e2d;border-radius:5px;margin:14px 0 6px;overflow:hidden;display:none}
+.job-progress i{display:block;background:var(--lime);height:100%;width:0;transition:width 0.3s ease-out}
+.job-state{font-size:11px;color:#9ea5a1;min-height:15px}
+.real-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.real-clip{background:#111414;border:1px solid #303635;border-radius:10px;padding:14px;transition:transform 0.2s, border-color 0.2s}
+.real-clip:hover{transform:translateY(-2px);border-color:#839c4d}
+.real-clip b{display:block;font-size:13px;margin-bottom:6px;color:var(--lime)}
+.real-clip span{display:block;color:#8e9692;font-size:11px;margin-bottom:12px}
+.real-clip a,.real-clip button.result-link{display:inline-flex;align-items:center;justify-content:center;width:100%;text-decoration:none;color:#1b2112;background:var(--lime);padding:8px 10px;border-radius:7px;font-size:11px;font-weight:700;border:0;margin-top:6px}
+.real-clip a:hover,.real-clip button.result-link:hover{background:#e2ff9b}
+.real-clip button.result-link.secondary{background:#252a26;color:#dce1d9;border:1px solid #363c37;margin-top:6px}
+.real-clip button.result-link.secondary:hover{border-color:#82964c}
+
+.source-modes{display:flex;gap:8px;margin:-3px 0 14px}
+.source-mode{height:35px;padding:0 13px;border:1px solid #343939;border-radius:7px;background:#111415;color:#aeb5b1;font-size:12px;transition:all 0.2s}
+.source-mode:hover{border-color:#82964c}
+.source-mode.active{background:#293024;border-color:#82964c;color:var(--lime)}
+.source-file{display:none}
+.source-file .drop{max-width:100%;min-height:86px}
+.source-hint{font-size:11px;line-height:1.55;color:#858c89;margin-top:10px}
+
+.panel-view{display:none;padding:22px;margin-bottom:18px}
+.panel-view h2{font:700 18px Manrope;margin:0 0 7px}
+.panel-view>p{color:#929897;font-size:12px;margin:0 0 18px}
+.view-list{display:grid;gap:10px}
+.view-card{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px;border:1px solid var(--line);border-radius:10px;background:#121515;transition:border-color 0.2s}
+.view-card:hover{border-color:#839c4d}
+.view-card-main{min-width:0}
+.view-card-main b{display:block;margin-bottom:5px}
+.view-card-main small{color:#929897;display:block;line-height:1.6;overflow-wrap:anywhere}
+.view-actions{display:flex;gap:8px;flex-wrap:wrap}
+.view-actions button,.view-actions a{background:#252a26;border:1px solid #363c37;color:#dce1d9;border-radius:7px;padding:8px 10px;font-size:11px;text-decoration:none;white-space:nowrap;transition:all 0.2s}
+.view-actions button:hover,.view-actions a:hover{border-color:#82964c;background:#2a302a}
+.view-actions .accent{background:var(--lime);color:#1b2112;border:0;font-weight:700}
+.view-actions .accent:hover{background:#e2ff9b}
+.redirect-hint{display:block;margin-top:9px;color:#b3b8ac;overflow-wrap:anywhere}
+.redirect-hint code{color:#e5e9df;background:#1a1d1a;padding:2px 6px;border-radius:4px}
+.tiktok-connect-actions{margin-top:12px}
+.publish-note{background:#1c2118;border:1px solid #3a472e;padding:13px;border-radius:9px;color:#aeb69c;font-size:12px;line-height:1.6;margin-bottom:16px}
+.publish-note b{color:var(--lime)}
+.plan-caption-label{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.plan-caption-label textarea{resize:vertical;background:#111415;border:1px solid #343839;color:#e7e9e4;border-radius:8px;padding:11px;font:inherit;line-height:1.5;outline:none;transition:border-color 0.2s}
+.plan-caption-label textarea:focus{border-color:#839c4d}
+.plan-list-title{font:600 13px Manrope;margin:23px 0 11px}
+.empty-view{padding:26px;text-align:center;color:#858b8a;border:1px dashed #3b4140;border-radius:10px}
+
+.banner-library{margin-top:14px;border-top:1px solid #303535;padding-top:14px}
+.banner-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-top:10px}
+.banner-item{position:relative;border:1px solid #343a37;background:#111414;border-radius:9px;padding:8px;cursor:pointer;transition:all 0.2s}
+.banner-item:hover{border-color:#839c4d}
+.banner-item.selected{border-color:var(--lime);box-shadow:0 0 0 1px #d5fa7240}
+.banner-item img,.banner-item video{width:100%;height:64px;object-fit:contain;background:#0b0d0d;border-radius:5px}
+.banner-item .bn-name{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;color:#ddd}
+.banner-item button{border:0;background:#272c2a;color:#aab0ac;border-radius:5px;padding:4px 6px;font-size:10px;margin:6px 4px 0 0;transition:all 0.2s}
+.banner-item button:hover{background:#343a37;color:var(--text)}
+.banner-item .pick{color:#d5fa72}
+.library-head{display:flex;align-items:center;justify-content:space-between}
+.library-head b{font-size:12px}
+.library-head small{color:#818986}
+.result-link{color:var(--lime);text-decoration:none;font-size:12px}
+
+/* Spinner Animation */
+.spinner{width:14px;height:14px;border:2px solid #1b2112;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;display:none}
+.primary.loading .spinner{display:block}
+.primary.loading .btn-text{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:900px){
+.app{padding:0 18px}
+.layout{grid-template-columns:1fr;gap:15px}
+.side{display:flex;gap:5px;overflow:auto;padding:0}
+.project-label,.side-note{display:none}
+.nav{white-space:nowrap;padding:9px}
+.setting-grid{grid-template-columns:1fr}
+.setting,.setting:first-child{border-right:0;border-bottom:1px solid var(--line);padding:12px 0}
+.setting:last-child{border:0}
+.clip{grid-template-columns:150px 1fr 82px;gap:12px}
+.thumb{height:100px}
+.clip-desc{font-size:11px}
+.top-right>span{display:none}
+}
+@media(max-width:600px){
+.app{padding:0 13px}
+.topbar{height:62px}
+.title-row h1{font-size:25px}
+.title-row{align-items:start}
+.step{display:none}
+.url-row{flex-direction:column}
+.primary{height:44px}
+.source-card,.settings,.results,.local-work,.panel-view{padding:16px}
+.clip{grid-template-columns:1fr 75px}
+.thumb{grid-column:1/-1;height:155px}
+.clip-info{grid-column:1}
+.clip-actions{grid-column:2;grid-row:2}
+.clip-title{font-size:13px}
+.results-top{align-items:flex-start}
+.footer{gap:10px}
+.footer span:last-child{display:none}
+.upload-grid{grid-template-columns:1fr}
+.control-label select{min-width:190px}
+.view-card{align-items:flex-start;flex-direction:column}
+}
 </style>
 </head>
-<body><div class="app">
-<header class="topbar"><div class="brand"><div class="logo">К</div>кадр<span>STORY STUDIO</span></div><div class="top-right"><span>Мои проекты</span><span>Помощь</span><div class="avatar">А</div></div></header>
-<div class="layout"><aside class="side"><div class="project-label">Рабочее пространство</div><button class="nav active" type="button" data-view="new"><span class="ico">✦</span>Новая нарезка</button><button class="nav" type="button" data-view="library"><span class="ico">▤</span>Мои видео</button><button class="nav" type="button" data-view="history"><span class="ico">◷</span>История</button><button class="nav" type="button" data-view="publish"><span class="ico">↗</span>План TikTok</button><div class="side-note"><b>Умный монтаж</b>Ищем законченные мысли, сильные моменты и паузы для комфортного просмотра.</div></aside>
-<main class="main"><div class="title-row"><div><div class="eyebrow">РАВНЫЕ КЛИПЫ И ВАШ БАННЕР</div><h1>Новая нарезка</h1><p>Вставьте ссылку YouTube или загрузите видеофайл, задайте интервал и выберите баннер.</p></div><div class="step"><strong>01</strong> Ссылка　›　02 Настройки　›　03 Клип</div></div>
-<section class="source-card"><div class="section-head"><h2>Источник видео</h2><span class="small">Выберите способ загрузки</span></div><div class="source-modes" role="group" aria-label="Способ загрузки видео"><button type="button" class="source-mode active" id="modeYoutube">Ссылка YouTube</button><button type="button" class="source-mode" id="modeFile">Видео файлом</button></div><div id="youtubeSource"><div class="url-row"><input class="url-input" id="url" placeholder="https://www.youtube.com/watch?v=…"><button class="primary" id="analyze">Подготовить видео</button></div><div class="source-meta"><span class="dot"></span><span>Ссылка обрабатывается с сервера. YouTube может ограничивать облачный IP.</span></div></div><div class="source-file" id="fileSource"><label class="drop"><b>＋　Выбрать видеофайл</b><span id="sourceFileLabel">MP4, MOV, M4V, WebM или MKV · максимум 1 ГБ</span><input id="sourceVideoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.m4v"></label><div class="source-hint">Файл передаётся обработчику сайта, нарезается на сервере и не отправляется YouTube. Большие файлы загружаются дольше.</div></div></section>
-<section class="local-work"><h2>Равные части и баннер</h2><p class="lead">Выберите сохранённый баннер или добавьте новый. Части режутся по заданному интервалу.</p><div class="upload-grid"><label class="drop"><b>＋　Добавить баннер в библиотеку</b><span>PNG, JPG, WebP, GIF или MP4/WebM/MOV · до 50 МБ</span><input id="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label><div class="drop" style="cursor:default"><b>◇　Баннер для этой нарезки</b><span id="selectedBannerLabel">Выберите профиль в библиотеке ниже</span><img id="selectedBannerPreview" style="display:none;max-height:60px;max-width:100%;object-fit:contain;align-self:flex-start" alt="Выбранный баннер"></div></div><div class="banner-library"><div class="library-head"><b>Профили баннеров</b><small id="profileCount">0 сохранено</small></div><div class="banner-list" id="bannerList"></div></div><div class="controls-row"><label class="control-label">Длительность части, секунд<input id="partSeconds" type="number" min="5" max="3600" value="60"></label><label class="control-label">Формат кадра<select id="aspect"><option value="original">Как в источнике</option><option value="9:16" selected>Вертикальный 9:16 · TikTok</option><option value="1:1">Квадрат 1:1</option><option value="16:9">Горизонтальный 16:9</option></select></label><label class="control-label">Положение баннера<select id="placement"><option value="auto">Авто · верх, над зоной субтитров</option><option value="top">Сверху</option><option value="bottom">Снизу</option></select></label><label class="check-option"><input id="subtitles" type="checkbox"><span>Добавить субтитры<br><small>Русский или английский · если есть в видео</small></span></label><label class="control-label local-cookies" id="localCookieOptions" style="display:none">Cookies браузера (только локально)<select id="cookieBrowser"><option value="">Не использовать</option><option value="firefox">Firefox</option><option value="chrome">Chrome</option><option value="edge">Edge</option></select></label><button class="primary process-btn" id="startCut">Нарезать и добавить</button></div><div class="job-progress" id="progress"><i id="progressBar"></i></div><div class="job-state" id="jobState">Профили сохраняются в этом браузере и доступны при следующем посещении.</div><div class="real-results" id="realResults"></div><p class="local-note" id="processingNote">Render обрабатывает видео на облачном сервере. YouTube может временно ограничивать его IP (HTTP 429). Для доступа через cookies используйте локальный запуск start.bat — cookies браузера остаются на этом компьютере. Субтитры добавляются только при включённой галочке и наличии русской или английской дорожки; если в самом видео уже есть встроенный текст, выключите галочку, чтобы не дублировать его.</p></section>
-<section class="settings"><div class="section-head"><h2>Как подготовить видео</h2><span class="small">Настройки можно поменять после нарезки</span></div><div class="setting-grid"><div class="setting"><div class="setting-head"><div class="setting-title">Место под баннер</div><span class="switch on" id="bannerSwitch" role="switch" aria-checked="true" tabindex="0"></span></div><div class="setting-desc">Оставить чистую зону внизу кадра. Добавляется и к готовым клипам.</div><select class="select" id="bannerPos"><option>Снизу · 18% кадра</option><option>Сверху · 18% кадра</option><option>Снизу · 25% кадра</option></select></div><div class="setting"><div class="setting-head"><div class="setting-title">Субтитры</div><span class="switch on" id="subSwitch" role="switch" aria-checked="true" tabindex="0"></span></div><div class="setting-desc">Распознаём речь, сверяем тайминг и убираем повторы.</div><select class="select"><option>Русский · стиль «Чистый»</option><option>Русский · крупный</option><option>Без субтитров</option></select></div><div class="setting"><div class="setting-head"><div class="setting-title">Фокус нарезки</div></div><div class="setting-desc">Выбираем сцены с контекстом, кульминацией и завершённой мыслью.</div><select class="select"><option>История с завязкой и финалом</option><option>Самые интригующие моменты</option><option>Объяснение одного события</option></select></div></div></section>
-<section class="results"><div class="results-top"><h2>Подобранные фрагменты <span>3 клипа · из одного видео</span></h2><button class="action-link" id="rerun">↻　Обновить подборку</button></div><div id="clips">
-<article class="clip"><div class="thumb"><span class="scene">ДРЕВНИЙ РИМ</span><button class="play">▶</button><span class="duration">0:42</span></div><div class="clip-info"><h3 class="clip-title">Решение, изменившее ход войны</h3><p class="clip-desc">Сначала понятен контекст, затем раскрывается хитрость полководца. Фрагмент заканчивается законченным выводом.</p><div class="chips"><span class="chip">Завязка → развязка</span><span class="chip blue">Субтитры · проверены</span><span class="chip orange">Баннер снизу</span></div><div class="banner-preview">ЗОНА ДЛЯ ВАШЕГО БАННЕРА</div></div><div class="clip-actions"><span class="clip-time">12:18 — 13:00</span><span class="score">● Цельная история</span><button class="outline edit">Править</button><button class="export">Скачать клип</button></div></article>
-<article class="clip"><div class="thumb two"><span class="scene">ПОСЛЕДНИЙ ПРИКАЗ</span><button class="play">▶</button><span class="duration">0:36</span></div><div class="clip-info"><h3 class="clip-title">Почему союзники отступили</h3><p class="clip-desc">Причина и последствия звучат в одном фрагменте; обрезка не прерывает фразу и сохраняет нужные имена.</p><div class="chips"><span class="chip">Причина → следствие</span><span class="chip blue">Субтитры · проверены</span><span class="chip orange">Баннер снизу</span></div><div class="banner-preview">ЗОНА ДЛЯ ВАШЕГО БАННЕРА</div></div><div class="clip-actions"><span class="clip-time">27:04 — 27:40</span><span class="score">● Сильный поворот</span><button class="outline edit">Править</button><button class="export">Скачать клип</button></div></article>
-<article class="clip"><div class="thumb three"><span class="scene">ТАЙНА ХРОНИКИ</span><button class="play">▶</button><span class="duration">0:51</span></div><div class="clip-info"><h3 class="clip-title">Запись, которой не должно было быть</h3><p class="clip-desc">Интригующая деталь объясняется до конца. Оставили паузу перед раскрытием — без обрыва на полуслове.</p><div class="chips"><span class="chip">Интрига → ответ</span><span class="chip blue">Субтитры · проверены</span><span class="chip orange">Баннер снизу</span></div><div class="banner-preview">ЗОНА ДЛЯ ВАШЕГО БАННЕРА</div></div><div class="clip-actions"><span class="clip-time">38:12 — 39:03</span><span class="score">● Есть завершение</span><button class="outline edit">Править</button><button class="export">Скачать клип</button></div></article>
-</div><div class="status" id="status">Пример подборки · каждый фрагмент можно просмотреть и подправить до экспорта.</div></section>
-<section class="panel-view" id="libraryView"><h2>Мои видео</h2><p>Здесь хранятся клипы, которые вы сохранили в библиотеку этого браузера. Нажмите «Сохранить в мои видео» у результата нарезки.</p><div class="view-list" id="libraryItems"></div></section><section class="panel-view" id="historyView"><h2>История обработки</h2><p>Список последних нарезок и их настройки. Результаты на сервере могут стать недоступны после его перезапуска — нужные клипы сохраняйте в «Мои видео».</p><div class="view-list" id="historyItems"></div></section><section class="panel-view" id="publishView"><h2>План публикаций TikTok</h2><p>Подготовьте подпись и расписание для сохранённого клипа. Черновики планов сохраняются в этом браузере.</p><div class="publish-note"><b>Подключение аккаунта TikTok</b><br><span id="tiktokConnectionState">Проверяем настройки подключения…</span><div class="view-actions tiktok-connect-actions"><button class="accent" id="connectTikTok">Войти через TikTok</button><button id="disconnectTikTok" style="display:none">Отключить аккаунт</button><button id="copyTikTokRedirect">Скопировать Redirect URI</button></div><small class="redirect-hint">Redirect URI приложения: <code id="tiktokRedirectUri">https://kadr-story-cutter.onrender.com/api/tiktok/callback</code></small></div><div class="controls-row"><label class="control-label">Клип<select id="planClip"></select></label><label class="control-label">Дата и время<input id="planAt" type="datetime-local"></label><label class="control-label">Кто увидит<select id="planPrivacy"><option value="SELF_ONLY">Только я</option><option value="MUTUAL_FOLLOW_FRIENDS">Друзья</option><option value="PUBLIC_TO_EVERYONE">Все</option></select></label></div><label class="control-label plan-caption-label">Подпись и хэштеги<textarea id="planCaption" rows="4" maxlength="2200" placeholder="Добавьте описание и хэштеги, например #истории #факты"></textarea></label><div class="view-actions"><button class="primary" id="savePlan">Сохранить план</button><a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">Открыть TikTok Studio</a></div><h3 class="plan-list-title">Запланированные черновики</h3><div class="view-list" id="planItems"></div></section><div class="footer"><span>Кадр · Истории, которые досматривают</span><span>Черновик сохраняется в этом браузере</span></div></main></div></div><div class="toast" id="toast">Готово</div><input id="videoFile" type="file" hidden>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">К</div>кадр<span>STORY STUDIO</span></div>
+  <div class="top-right"><span>Мои проекты</span><span>Помощь</span><div class="avatar">А</div></div>
+</header>
+
+<div class="layout">
+<aside class="side">
+  <div class="project-label">Рабочее пространство</div>
+  <button class="nav active" type="button" data-view="new"><span class="ico">✦</span>Новая нарезка</button>
+  <button class="nav" type="button" data-view="library"><span class="ico">▤</span>Мои видео</button>
+  <button class="nav" type="button" data-view="history"><span class="ico">◷</span>История</button>
+  <button class="nav" type="button" data-view="publish"><span class="ico">↗</span>План TikTok</button>
+  <div class="side-note"><b>Умный монтаж</b>Ищем законченные мысли, сильные моменты и паузы для комфортного просмотра.</div>
+</aside>
+
+<main class="main">
+  <div class="title-row">
+    <div>
+      <div class="eyebrow">РАВНЫЕ КЛИПЫ И ВАШ БАННЕР</div>
+      <h1>Новая нарезка</h1>
+      <p>Вставьте ссылку YouTube или загрузите видеофайл, задайте интервал и выберите баннер.</p>
+    </div>
+    <div class="step"><strong>01</strong> Ссылка › <strong>02</strong> Настройки › <strong>03</strong> Клип</div>
+  </div>
+
+  <section class="source-card">
+    <div class="section-head"><h2>Источник видео</h2><span class="small">Выберите способ загрузки</span></div>
+    <div class="source-modes" role="group" aria-label="Способ загрузки видео">
+      <button type="button" class="source-mode active" id="modeYoutube">Ссылка YouTube</button>
+      <button type="button" class="source-mode" id="modeFile">Видео файлом</button>
+    </div>
+    <div id="youtubeSource">
+      <div class="url-row">
+        <input class="url-input" id="url" placeholder="https://www.youtube.com/watch?v=…">
+        <button class="primary" id="analyze"><span class="btn-text">Подготовить видео</span></button>
+      </div>
+      <div class="source-meta"><span class="dot"></span><span>Ссылка обрабатывается с сервера. YouTube может ограничивать облачный IP.</span></div>
+    </div>
+    <div class="source-file" id="fileSource">
+      <label class="drop" id="videoDropZone">
+        <b>＋ Выбрать видеофайл</b>
+        <span id="sourceFileLabel">MP4, MOV, M4V, WebM или MKV · максимум 1 ГБ</span>
+        <input id="sourceVideoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.m4v">
+      </label>
+      <div class="source-hint">Файл передаётся обработчику сайта, нарезается на сервере и не отправляется YouTube. Большие файлы загружаются дольше.</div>
+    </div>
+  </section>
+
+  <section class="local-work">
+    <h2>Равные части и баннер</h2>
+    <p class="lead">Выберите сохранённый баннер или добавьте новый. Части режутся по заданному интервалу.</p>
+    <div class="upload-grid">
+      <label class="drop" id="bannerDropZone">
+        <b>＋ Добавить баннер в библиотеку</b>
+        <span>PNG, JPG, WebP, GIF или MP4/WebM/MOV · до 50 МБ</span>
+        <input id="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+      </label>
+      <div class="drop" style="cursor:default">
+        <b>◇ Баннер для этой нарезки</b>
+        <span id="selectedBannerLabel">Выберите профиль в библиотеке ниже</span>
+        <img id="selectedBannerPreview" style="display:none;max-height:60px;max-width:100%;object-fit:contain;align-self:flex-start;margin-top:8px" alt="Выбранный баннер">
+      </div>
+    </div>
+    
+    <div class="banner-library">
+      <div class="library-head"><b>Профили баннеров</b><small id="profileCount">0 сохранено</small></div>
+      <div class="banner-list" id="bannerList"></div>
+    </div>
+
+    <div class="controls-row">
+      <label class="control-label">Длительность части, сек<input id="partSeconds" type="number" min="5" max="3600" value="60"></label>
+      <label class="control-label">Формат кадра
+        <select id="aspect">
+          <option value="original">Как в источнике</option>
+          <option value="9:16" selected>Вертикальный 9:16 · TikTok</option>
+          <option value="1:1">Квадрат 1:1</option>
+          <option value="16:9">Горизонтальный 16:9</option>
+        </select>
+      </label>
+      <label class="control-label">Положение баннера
+        <select id="placement">
+          <option value="auto">Авто · верх, над зоной субтитров</option>
+          <option value="top">Сверху</option>
+          <option value="bottom">Снизу</option>
+        </select>
+      </label>
+      <label class="check-option">
+        <input id="subtitles" type="checkbox">
+        <span>Добавить субтитры<br><small>Русский или английский · если есть в видео</small></span>
+      </label>
+      <label class="control-label local-cookies" id="localCookieOptions" style="display:none">Cookies браузера (локально)
+        <select id="cookieBrowser">
+          <option value="">Не использовать</option>
+          <option value="firefox">Firefox</option>
+          <option value="chrome">Chrome</option>
+          <option value="edge">Edge</option>
+        </select>
+      </label>
+      <button class="primary process-btn" id="startCut">
+        <span class="spinner"></span>
+        <span class="btn-text">Нарезать и добавить</span>
+      </button>
+    </div>
+    
+    <div class="job-progress" id="progress"><i id="progressBar"></i></div>
+    <div class="job-state" id="jobState">Профили сохраняются в этом браузере и доступны при следующем посещении.</div>
+    <div class="real-results" id="realResults"></div>
+    <p class="local-note" id="processingNote">Render обрабатывает видео на облачном сервере. YouTube может временно ограничивать его IP (HTTP 429). Для доступа через cookies используйте локальный запуск start.bat. Субтитры добавляются только при включённой галочке и наличии русской или английской дорожки.</p>
+  </section>
+
+  <section class="panel-view" id="libraryView">
+    <h2>Мои видео</h2>
+    <p>Здесь хранятся клипы, которые вы сохранили в библиотеку этого браузера.</p>
+    <div class="view-list" id="libraryItems"></div>
+  </section>
+  
+  <section class="panel-view" id="historyView">
+    <h2>История обработки</h2>
+    <p>Список последних нарезок. Результаты на сервере могут стать недоступны после перезапуска.</p>
+    <div class="view-list" id="historyItems"></div>
+  </section>
+  
+  <section class="panel-view" id="publishView">
+    <h2>План публикаций TikTok</h2>
+    <p>Подготовьте подпись и расписание для сохранённого клипа.</p>
+    <div class="publish-note">
+      <b>Подключение аккаунта TikTok</b><br>
+      <span id="tiktokConnectionState">Проверяем настройки подключения…</span>
+      <div class="view-actions tiktok-connect-actions">
+        <button class="accent" id="connectTikTok">Войти через TikTok</button>
+        <button id="disconnectTikTok" style="display:none">Отключить аккаунт</button>
+        <button id="copyTikTokRedirect">Скопировать Redirect URI</button>
+      </div>
+      <small class="redirect-hint">Redirect URI приложения: <code id="tiktokRedirectUri">https://kadr-story-cutter.onrender.com/api/tiktok/callback</code></small>
+    </div>
+    <div class="controls-row">
+      <label class="control-label">Клип<select id="planClip"></select></label>
+      <label class="control-label">Дата и время<input id="planAt" type="datetime-local"></label>
+      <label class="control-label">Кто увидит
+        <select id="planPrivacy">
+          <option value="SELF_ONLY">Только я</option>
+          <option value="MUTUAL_FOLLOW_FRIENDS">Друзья</option>
+          <option value="PUBLIC_TO_EVERYONE">Все</option>
+        </select>
+      </label>
+    </div>
+    <label class="control-label plan-caption-label">Подпись и хэштеги
+      <textarea id="planCaption" rows="4" maxlength="2200" placeholder="Добавьте описание и хэштеги, например #истории #факты"></textarea>
+    </label>
+    <div class="view-actions">
+      <button class="primary" id="savePlan"><span class="btn-text">Сохранить план</span></button>
+      <a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">Открыть TikTok Studio</a>
+    </div>
+    <h3 class="plan-list-title">Запланированные черновики</h3>
+    <div class="view-list" id="planItems"></div>
+  </section>
+
+  <div class="footer">
+    <span>Кадр · Истории, которые досматривают</span>
+    <span>Черновик сохраняется в этом браузере</span>
+  </div>
+</main>
+</div>
+<div class="toast" id="toast">Готово</div>
+</div>
+
 <script>
-const banner=document.getElementById('bannerSwitch'), subs=document.getElementById('subSwitch'), toast=document.getElementById('toast');
-function toggle(el){el.classList.toggle('on');el.setAttribute('aria-checked',el.classList.contains('on'))}
-[banner,subs].forEach(el=>{el.onclick=()=>{toggle(el);updateClips()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(el);updateClips()}}});
-function updateClips(){document.querySelectorAll('.banner-preview').forEach(x=>x.style.display=banner.classList.contains('on')?'flex':'none');document.querySelectorAll('.chip.orange').forEach(x=>x.style.display=banner.classList.contains('on')?'inline-block':'none');document.querySelectorAll('.chip.blue').forEach(x=>x.textContent=subs.classList.contains('on')?'Субтитры · проверены':'Субтитры выключены');document.getElementById('status').innerHTML='Настройки применены к готовым клипам. <b>Предпросмотр обновлён.</b>'}
-function notify(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2300)}
-const demoButton=document.getElementById('demo');if(demoButton)demoButton.onclick=()=>{document.getElementById('url').value='https://www.youtube.com/watch?v=history-example';notify('Открыт пример подборки')};
-const oldAnalyze=document.getElementById('analyze');if(oldAnalyze)oldAnalyze.onclick=()=>{const u=document.getElementById('url').value.trim();if(!u){document.getElementById('url').focus();notify('Сначала вставьте ссылку на видео');return}document.getElementById('status').innerHTML='Ссылка принята. В реальном сервисе здесь начнётся анализ речи, сцен и завершённых смысловых блоков.';notify('Прототип: анализ будет подключён к серверу')};
-const rerunButton=document.getElementById('rerun');if(rerunButton)rerunButton.onclick=()=>notify('Подборка пересчитана с текущими настройками');
-document.querySelectorAll('.edit').forEach(b=>b.onclick=()=>notify('Редактор фрагмента — доступен в полной версии'));
-document.querySelectorAll('.export').forEach(b=>b.onclick=()=>notify('Экспорт появится после подключения обработки видео'));
-document.querySelectorAll('.play').forEach(b=>b.onclick=()=>notify('Предпросмотр появится после загрузки исходного видео'));
-// Local equal-part cutter: records each interval from the uploaded file and composites a banner on a canvas.
-const vf=document.getElementById('videoFile'), bf=document.getElementById('bannerFile'), pv=document.getElementById('preview'), ov=document.getElementById('bannerOverlay');let sourceFile=null,bannerImage=null,bannerUrl=null,previewUrl=null,downloadUrls=[];
-vf.onchange=()=>{sourceFile=vf.files[0]||null;document.getElementById('videoName').textContent=sourceFile?sourceFile.name:'MP4, WebM или MOV · обработка в реальном времени';if(sourceFile){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(sourceFile);pv.src=previewUrl;document.getElementById('previewWrap').style.display='block';document.getElementById('fileState').textContent='Видео выбрано · '+(sourceFile.size/1024/1024).toFixed(1)+' МБ';pv.onloadeddata=syncOverlay}};
-bf.onchange=()=>{const f=bf.files[0];bannerImage=null;if(bannerUrl)URL.revokeObjectURL(bannerUrl);bannerUrl=null;document.getElementById('bannerName').textContent=f?f.name:'PNG с прозрачностью, JPG или WebP';if(!f){ov.style.display='none';return}bannerUrl=URL.createObjectURL(f);const im=new Image();im.onload=()=>{bannerImage=im;ov.src=bannerUrl;ov.style.display='block';syncOverlay()};im.onerror=()=>notify('Не удалось открыть файл баннера');im.src=bannerUrl};
-document.querySelectorAll('.drop').forEach(box=>{box.ondragover=e=>{e.preventDefault();box.style.borderColor='#d5fa72'};box.ondragleave=()=>box.style.borderColor='';box.ondrop=e=>{e.preventDefault();box.style.borderColor='';const input=box.querySelector('input'),f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change'))}});
-function syncOverlay(){if(!bannerImage)return;let p=document.getElementById('placement').value;if(p==='auto'&&pv.readyState>=2){const c=document.createElement('canvas');c.width=pv.videoWidth;c.height=pv.videoHeight;const x=c.getContext('2d');x.drawImage(pv,0,0,c.width,c.height);p=autoPosition(x,c.width,c.height)}ov.style.top=(p==='bottom'?'69%':'4%');ov.style.width='55%';ov.style.maxHeight='20%';ov.style.display='block'}document.getElementById('placement').onchange=syncOverlay;
-function autoPosition(ctx,w,h){const pixels=ctx.getImageData(0,0,w,h).data,score={top:0,bottom:0};for(const band of ['top','bottom']){const y0=Math.floor(h*(band==='top'?.04:.68)),y1=Math.floor(h*(band==='top'?.25:.87)),sx=Math.max(2,Math.floor(w/100)),sy=Math.max(2,Math.floor(h/180));let prev=null,n=0;for(let y=y0;y<y1;y+=sy){const row=[];for(let x=Math.floor(w*.12);x<w*.88;x+=sx){const k=(y*w+x)*4;row.push((pixels[k]+pixels[k+1]+pixels[k+2])/3)}if(prev)for(let i=0;i<row.length;i++)score[band]+=Math.abs(row[i]-prev[i]);prev=row;n++}score[band]/=Math.max(1,n)}return score.top<score.bottom?'top':'bottom'}
-function wait(ms){return new Promise(r=>setTimeout(r,ms))}function seek(v,t){return new Promise((res,rej)=>{if(Math.abs(v.currentTime-t)<.04)return res();const done=()=>{v.removeEventListener('seeked',done);res()},err=()=>rej(new Error('Не удалось перейти к началу части'));v.addEventListener('seeked',done,{once:true});v.addEventListener('error',err,{once:true});v.currentTime=t})}
-document.getElementById('startCut').onclick=async()=>{if(!sourceFile){notify('Сначала выберите видео');return}if(!window.MediaRecorder||!pv.captureStream||!HTMLCanvasElement.prototype.captureStream){notify('Этот браузер не поддерживает обработку видео');return}const dur=Number(document.getElementById('partSeconds').value);if(!Number.isFinite(dur)||dur<5||dur>3600){notify('Длительность должна быть от 5 до 3600 секунд');return}const btn=document.getElementById('startCut'),state=document.getElementById('jobState'),bar=document.getElementById('progressBar'),prog=document.getElementById('progress'),out=document.getElementById('realResults');btn.disabled=true;btn.textContent='Обработка…';state.textContent='Подготовка видео…';prog.style.display='block';bar.style.width='0%';out.innerHTML='';downloadUrls.forEach(URL.revokeObjectURL);downloadUrls=[];
-try{if(pv.readyState<1)await new Promise((res,rej)=>{pv.onloadedmetadata=res;pv.onerror=()=>rej(new Error('Формат исходного видео не поддерживается этим браузером'))});const total=pv.duration,w=pv.videoWidth,h=pv.videoHeight;if(!Number.isFinite(total)||!w||!h)throw new Error('Не удалось прочитать длительность или размер видео');await seek(pv,0);const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{alpha:false});ctx.drawImage(pv,0,0,w,h);let pos=document.getElementById('placement').value;if(pos==='auto')pos=autoPosition(ctx,w,h);const parts=Math.ceil(total/dur);state.textContent=`${parts} частей · баннер ${bannerImage?'будет добавлен':'не загружен'} · положение: ${pos==='top'?'сверху':'снизу'}`;const canvasStream=c.captureStream(30);let audioStream=null;try{audioStream=pv.captureStream()}catch{}if(audioStream)audioStream.getAudioTracks().forEach(t=>canvasStream.addTrack(t));let chosen='';for(const mime of ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(MediaRecorder.isTypeSupported(mime)){chosen=mime;break}for(let i=0;i<parts;i++){const start=i*dur,end=Math.min(total,start+dur);await seek(pv,start);let raf;const draw=()=>{ctx.drawImage(pv,0,0,w,h);if(bannerImage){const maxW=w*.58,maxH=h*.2,scale=Math.min(maxW/bannerImage.width,maxH/bannerImage.height),bw=bannerImage.width*scale,bh=bannerImage.height*scale;ctx.drawImage(bannerImage,(w-bw)/2,pos==='top'?h*.035:h*.69,bw,bh)}raf=requestAnimationFrame(draw)};draw();const chunks=[];const rec=new MediaRecorder(canvasStream,chosen?{mimeType:chosen,videoBitsPerSecond:5000000}:undefined);const stopped=new Promise((res,rej)=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=()=>rej(new Error('Ошибка записи видео'));rec.onstop=()=>res()});rec.start(1000);await pv.play();while(pv.currentTime<end&& !pv.ended){const ratio=(i+(pv.currentTime-start)/(end-start))/parts;bar.style.width=Math.min(99,ratio*100)+'%';state.textContent=`Создаётся часть ${i+1} из ${parts} · ${(pv.currentTime-start).toFixed(0)} / ${(end-start).toFixed(0)} сек`;await wait(120)}pv.pause();cancelAnimationFrame(raf);rec.stop();await stopped;const blob=new Blob(chunks,{type:chosen||'video/webm'});const url=URL.createObjectURL(blob);downloadUrls.push(url);const card=document.createElement('div');card.className='real-clip';const title=document.createElement('b');title.textContent=`Часть ${i+1}`;const time=document.createElement('span');time.textContent=`${formatTime(start)} — ${formatTime(end)} · ${(blob.size/1024/1024).toFixed(1)} МБ`;const a=document.createElement('a');a.href=url;a.download=`clip-${String(i+1).padStart(2,'0')}.webm`;a.textContent='Скачать видео';card.append(title,time,a);out.append(card)}bar.style.width='100%';state.textContent=`Готово: создано ${parts} равных по времени частей. Формат экспорта: WebM.`;notify('Нарезка готова')}catch(e){state.textContent=e.message||'Не удалось обработать видео';notify(e.message||'Ошибка обработки')}finally{pv.pause();btn.disabled=false;btn.textContent='Нарезать и добавить баннер'}};
-function formatTime(s){const n=Math.floor(s);return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`}
+// --- UI Utilities ---
+const toast = document.getElementById('toast');
+function notify(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2300);
+}
+
+// --- Navigation ---
+function showAppView(view) {
+  document.querySelectorAll('main.main > :not(.panel-view)').forEach(el => el.style.display = view === 'new' ? '' : 'none');
+  document.querySelectorAll('.panel-view').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.side .nav').forEach(el => el.classList.toggle('active', el.dataset.view === view));
+  
+  if (view === 'library') {
+    document.getElementById('libraryView').style.display = 'block';
+    renderSavedClips().catch(console.error);
+  } else if (view === 'history') {
+    document.getElementById('historyView').style.display = 'block';
+    renderJobHistory().catch(console.error);
+  } else if (view === 'publish') {
+    document.getElementById('publishView').style.display = 'block';
+    renderPlanForm().catch(console.error);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.side .nav[data-view]').forEach(b => b.onclick = () => showAppView(b.dataset.view));
+
+// --- Source Mode Toggle ---
+let sourceMode = 'youtube';
+function setSourceMode(mode) {
+  sourceMode = mode;
+  document.getElementById('youtubeSource').style.display = mode === 'youtube' ? 'block' : 'none';
+  document.getElementById('fileSource').style.display = mode === 'file' ? 'block' : 'none';
+  document.getElementById('modeYoutube').classList.toggle('active', mode === 'youtube');
+  document.getElementById('modeFile').classList.toggle('active', mode === 'file');
+  document.getElementById('jobState').textContent = mode === 'youtube' 
+    ? 'YouTube обрабатывается на сервере; при ограничении IP используйте загрузку файлом.' 
+    : 'Выберите локальный видеофайл — он будет нарезан без обращения к YouTube.';
+}
+document.getElementById('modeYoutube').onclick = () => setSourceMode('youtube');
+document.getElementById('modeFile').onclick = () => setSourceMode('file');
+
+// --- Drag & Drop Enhancements ---
+document.querySelectorAll('.drop').forEach(box => {
+  box.ondragover = e => { e.preventDefault(); box.classList.add('dragover'); };
+  box.ondragleave = () => box.classList.remove('dragover');
+  box.ondrop = e => {
+    e.preventDefault();
+    box.classList.remove('dragover');
+    const input = box.querySelector('input');
+    const f = e.dataTransfer.files[0];
+    if (!f || !input) return;
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change'));
+  };
+});
+
+document.getElementById('sourceVideoFile').onchange = e => {
+  const f = e.target.files[0];
+  document.getElementById('sourceFileLabel').textContent = f ? `${f.name} · ${(f.size/1024/1024).toFixed(1)} МБ` : 'MP4, MOV, M4V, WebM или MKV · максимум 1 ГБ';
+};
+
+// --- Banner Profiles (IndexedDB) ---
+const bannerDB = new Promise((resolve, reject) => {
+  const q = indexedDB.open('kadr-banner-profiles', 3);
+  q.onupgradeneeded = () => {
+    const db = q.result;
+    if (!db.objectStoreNames.contains('profiles')) db.createObjectStore('profiles', { keyPath: 'id' });
+    if (!db.objectStoreNames.contains('savedClips')) db.createObjectStore('savedClips', { keyPath: 'id' });
+    if (!db.objectStoreNames.contains('jobHistory')) db.createObjectStore('jobHistory', { keyPath: 'id' });
+    if (!db.objectStoreNames.contains('publicationPlans')) db.createObjectStore('publicationPlans', { keyPath: 'id' });
+  };
+  q.onsuccess = () => resolve(q.result);
+  q.onerror = () => reject(q.error);
+});
+
+let selectedProfile = localStorage.getItem('kadr-selected-banner') || null;
+
+async function storeAll(name) {
+  const db = await bannerDB;
+  return new Promise((res, rej) => {
+    const q = db.transaction(name).objectStore(name).getAll();
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+}
+
+async function storePut(name, value) {
+  const db = await bannerDB;
+  return new Promise((res, rej) => {
+    const q = db.transaction(name, 'readwrite').objectStore(name).put(value);
+    q.onsuccess = () => res();
+    q.onerror = () => rej(q.error);
+  });
+}
+
+async function storeDelete(name, id) {
+  const db = await bannerDB;
+  return new Promise((res, rej) => {
+    const q = db.transaction(name, 'readwrite').objectStore(name).delete(id);
+    q.onsuccess = () => res();
+    q.onerror = () => rej(q.error);
+  });
+}
+
+function blobUrl(blob) { return URL.createObjectURL(blob); }
+
+async function drawProfiles() {
+  const list = document.getElementById('bannerList');
+  const profiles = await storeAll('profiles');
+  list.innerHTML = '';
+  document.getElementById('profileCount').textContent = `${profiles.length} сохранено`;
+  
+  if (!profiles.length) {
+    list.innerHTML = '<div class="small" style="grid-column:1/-1;text-align:center;padding:20px;color:#858d89">Пока пусто — загрузите изображение баннера выше.</div>';
+    selectedProfile = null;
+    localStorage.removeItem('kadr-selected-banner');
+    document.getElementById('selectedBannerLabel').textContent = 'Выберите профиль в библиотеке ниже';
+    document.getElementById('selectedBannerPreview').style.display = 'none';
+    return;
+  }
+  
+  if (!profiles.some(p => p.id === selectedProfile)) selectedProfile = profiles[0].id;
+  
+  for (const p of profiles) {
+    const card = document.createElement('div');
+    card.className = 'banner-item' + (p.id === selectedProfile ? ' selected' : '');
+    card.onclick = () => selectProfile(p.id);
+    
+    const isVideo = (p.type || p.blob.type || '').startsWith('video/');
+    const media = document.createElement(isVideo ? 'video' : 'img');
+    media.src = blobUrl(p.blob);
+    media.alt = '';
+    if (isVideo) { media.muted = true; media.loop = true; media.autoplay = true; media.playsInline = true; }
+    
+    const name = document.createElement('span');
+    name.className = 'bn-name';
+    name.textContent = p.name;
+    
+    const pick = document.createElement('button');
+    pick.className = 'pick';
+    pick.textContent = p.id === selectedProfile ? 'Выбран' : 'Выбрать';
+    pick.onclick = e => { e.stopPropagation(); selectProfile(p.id); };
+    
+    const rename = document.createElement('button');
+    rename.textContent = 'Переименовать';
+    rename.onclick = async e => {
+      e.stopPropagation();
+      const n = prompt('Название профиля баннера', p.name);
+      if (n && n.trim()) {
+        p.name = n.trim().slice(0, 50);
+        await storePut('profiles', p);
+        drawProfiles();
+      }
+    };
+    
+    const del = document.createElement('button');
+    del.textContent = 'Удалить';
+    del.onclick = async e => {
+      e.stopPropagation();
+      await storeDelete('profiles', p.id);
+      if (selectedProfile === p.id) selectedProfile = null;
+      drawProfiles();
+    };
+    
+    card.append(media, name, pick, rename, del);
+    list.append(card);
+  }
+  
+  localStorage.setItem('kadr-selected-banner', selectedProfile);
+  const chosen = profiles.find(p => p.id === selectedProfile);
+  document.getElementById('selectedBannerLabel').textContent = chosen?.name || 'Баннер выбран';
+  
+  let prev = document.getElementById('selectedBannerPreview');
+  if (chosen) {
+    const isVid = (chosen.type || chosen.blob.type || '').startsWith('video/');
+    if ((prev.tagName === 'VIDEO') !== isVid) {
+      const next = document.createElement(isVid ? 'video' : 'img');
+      next.id = 'selectedBannerPreview';
+      next.style.cssText = prev.style.cssText;
+      next.alt = 'Выбранный баннер';
+      prev.replaceWith(next);
+      prev = next;
+    }
+    prev.src = blobUrl(chosen.blob);
+    if (isVid) { prev.muted = true; prev.loop = true; prev.autoplay = true; prev.playsInline = true; }
+    prev.style.display = 'block';
+  }
+}
+
+async function selectProfile(id) {
+  selectedProfile = id;
+  localStorage.setItem('kadr-selected-banner', id);
+  await drawProfiles();
+}
+
+document.getElementById('bannerFile').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 50 * 1024 * 1024) {
+    notify('Баннер должен быть меньше 50 МБ');
+    e.target.value = '';
+    return;
+  }
+  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'].includes(f.type)) {
+    notify('Поддерживаются PNG, JPG, WebP, GIF, MP4, WebM и MOV');
+    return;
+  }
+  let name = prompt('Название профиля баннера', f.name.replace(/\.[^.]+$/, ''));
+  if (name === null) { e.target.value = ''; return; }
+  name = name.trim() || f.name;
+  
+  try {
+    const id = crypto.randomUUID();
+    await storePut('profiles', { id, name: name.slice(0, 50), blob: f, type: f.type, createdAt: Date.now() });
+    selectedProfile = id;
+    localStorage.setItem('kadr-selected-banner', id);
+    await drawProfiles();
+    notify('Баннер сохранён в профилях');
+  } catch (err) {
+    notify('Не удалось сохранить баннер в браузере');
+  }
+  e.target.value = '';
+};
+
+// --- Main Processing Logic ---
+document.getElementById('analyze').onclick = () => {
+  const input = document.getElementById('url');
+  const state = document.getElementById('jobState');
+  const raw = input.value.trim();
+  try {
+    const u = new URL(raw);
+    if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'].includes(u.hostname)) throw new Error();
+    state.textContent = 'Ссылка принята. Выберите интервал, баннер и при необходимости субтитры.';
+    document.querySelector('.local-work').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch {
+    notify('Вставьте корректную ссылку на YouTube');
+    input.focus();
+  }
+};
+
+document.getElementById('startCut').onclick = async () => {
+  const url = document.getElementById('url').value.trim();
+  const file = document.getElementById('sourceVideoFile').files[0];
+  const seconds = Number(document.getElementById('partSeconds').value);
+  const placement = document.getElementById('placement').value;
+  const captions = document.getElementById('subtitles').checked;
+  const cookieBrowser = document.getElementById('cookieBrowser')?.value || '';
+  const btn = document.getElementById('startCut');
+  const state = document.getElementById('jobState');
+  const out = document.getElementById('realResults');
+  const bar = document.getElementById('progressBar');
+  const progressContainer = document.getElementById('progress');
+
+  if (sourceMode === 'youtube' && !url) { notify('Вставьте ссылку на YouTube-видео'); return; }
+  if (sourceMode === 'file' && !file) { notify('Сначала выберите видеофайл'); return; }
+  
+  if (sourceMode === 'youtube') {
+    try {
+      const u = new URL(url);
+      if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'].includes(u.hostname)) throw new Error();
+    } catch { notify('Вставьте корректную ссылку на YouTube'); return; }
+  }
+  
+  if (file && file.size > 1024 * 1024 * 1024) { notify('Файл больше 1 ГБ. Выберите файл меньшего размера'); return; }
+  if (!Number.isFinite(seconds) || seconds < 5 || seconds > 3600) { notify('Длительность должна быть от 5 до 3600 секунд'); return; }
+  
+  const profiles = await storeAll('profiles');
+  const profile = profiles.find(p => p.id === selectedProfile);
+  if (!profile) { notify('Сначала добавьте и выберите баннер'); return; }
+
+  btn.disabled = true;
+  btn.classList.add('loading');
+  state.textContent = sourceMode === 'file' ? 'Передаю видеофайл на обработчик…' : 'Отправляю задачу обработчику…';
+  progressContainer.style.display = 'block';
+  bar.style.width = '1%';
+  out.innerHTML = '';
+
+  try {
+    let res;
+    if (sourceMode === 'file') {
+      const form = new FormData();
+      form.append('video', file, file.name);
+      form.append('banner', profile.blob, profile.name);
+      form.append('options', JSON.stringify({ seconds, placement, captions, aspect: document.getElementById('aspect').value }));
+      
+      res = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/cut-file');
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable) {
+            const pct = e.loaded / e.total;
+            bar.style.width = `${Math.max(1, pct * 10)}%`;
+            state.textContent = `Загружаю видеофайл… ${Math.round(pct * 100)}%`;
+          }
+        };
+        xhr.onload = () => {
+          let data;
+          try { data = JSON.parse(xhr.responseText); } catch { data = { error: 'Ответ обработчика не распознан' }; }
+          resolve({ ok: xhr.status >= 200 && xhr.status < 300, json: async () => data, status: xhr.status });
+        };
+        xhr.onerror = () => reject(new Error('Не удалось отправить файл. Проверьте соединение.'));
+        xhr.send(form);
+      });
+    } else {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('Не удалось прочитать баннер'));
+        r.readAsDataURL(profile.blob);
+      });
+      
+      res = await fetch('/api/cut', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url, seconds, placement, captions, cookieBrowser,
+          aspect: document.getElementById('aspect').value,
+          banner: dataUrl, bannerName: profile.name
+        })
+      });
+    }
+
+    const started = await res.json().catch(() => ({ error: 'Ответ обработчика не распознан' }));
+    if (!res.ok) throw new Error(started.error || `Ошибка сервера ${res.status}`);
+    if (!started.jobId) throw new Error('Обработчик не создал задание');
+
+    let result;
+    while (true) {
+      await new Promise(r => setTimeout(r, 1500));
+      const check = await fetch(`/api/jobs/${started.jobId}`, { cache: 'no-store' });
+      result = await check.json().catch(() => ({ error: 'Не удалось прочитать статус задания' }));
+      
+      if (!check.ok) throw new Error(result.error || `Ошибка статуса ${check.status}`);
+      state.textContent = result.message || 'Обрабатываю видео…';
+      bar.style.width = `${Math.max(10, result.progress || 0)}%`;
+      
+      if (result.status === 'error') throw new Error(result.error || 'Ошибка обработки');
+      if (result.status === 'done') break;
+    }
+
+    bar.style.width = '100%';
+    state.textContent = `Готово: ${result.clips.length} частей · ${result.duration.toFixed(1)} сек исходного видео`;
+    
+    const historyRecord = {
+      id: started.jobId, createdAt: Date.now(), sourceType: sourceMode,
+      source: sourceMode === 'youtube' ? url : file.name,
+      seconds, aspect: document.getElementById('aspect').value, captions, clips: result.clips
+    };
+    storePut('jobHistory', historyRecord).then(renderJobHistory).catch(console.error);
+
+    result.clips.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'real-clip';
+      
+      const title = document.createElement('b');
+      title.textContent = `Часть ${c.index}`;
+      
+      const time = document.createElement('span');
+      time.textContent = `${c.start} — ${c.end}`;
+      
+      const a = document.createElement('a');
+      a.href = c.url;
+      a.className = 'result-link';
+      a.textContent = '⬇ Скачать MP4';
+      
+      const keep = document.createElement('button');
+      keep.className = 'result-link secondary';
+      keep.textContent = 'Сохранить в мои видео';
+      keep.onclick = async () => {
+        keep.disabled = true;
+        keep.textContent = 'Сохраняю…';
+        try {
+          const resp = await fetch(c.url);
+          if (!resp.ok) throw new Error('Файл результата больше недоступен');
+          const blob = await resp.blob();
+          await storePut('savedClips', {
+            id: crypto.randomUUID(), jobId: started.jobId, index: c.index,
+            name: 'Кадр-' + String(c.index).padStart(2, '0') + '.mp4',
+            source: sourceMode === 'youtube' ? url : file.name,
+            start: c.start, end: c.end, blob, savedAt: Date.now()
+          });
+          keep.textContent = '✓ Сохранено';
+          notify('Клип добавлен в «Мои видео»');
+        } catch (err) {
+          keep.disabled = false;
+          keep.textContent = 'Сохранить в мои видео';
+          notify(err.message || 'Не удалось сохранить клип');
+        }
+      };
+      
+      item.append(title, time, a, keep);
+      out.append(item);
+    });
+    notify('Нарезка успешно завершена!');
+    
+  } catch (e) {
+    state.textContent = e.message.includes('Failed to fetch') 
+      ? 'Сервер обработки временно недоступен. Обновите страницу через минуту.' 
+      : e.message;
+    notify('Не удалось обработать видео');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+  }
+};
+
+// --- Library & History Rendering ---
+async function renderSavedClips() {
+  const root = document.getElementById('libraryItems');
+  const items = (await storeAll('savedClips')).sort((a, b) => b.savedAt - a.savedAt);
+  root.innerHTML = '';
+  if (!items.length) {
+    root.innerHTML = '<div class="empty-view">Пока нет сохранённых клипов. После нарезки нажмите «Сохранить в мои видео».</div>';
+    return;
+  }
+  for (const clip of items) {
+    const card = document.createElement('article');
+    card.className = 'view-card';
+    const main = document.createElement('div');
+    main.className = 'view-card-main';
+    const title = document.createElement('b');
+    title.textContent = clip.name;
+    const meta = document.createElement('small');
+    meta.textContent = (clip.source || 'Видео') + ' · ' + (clip.start || '') + ' — ' + (clip.end || '') + ' · ' + new Date(clip.savedAt).toLocaleString();
+    main.append(title, meta);
+    
+    const actions = document.createElement('div');
+    actions.className = 'view-actions';
+    const link = document.createElement('a');
+    link.className = 'accent';
+    link.href = URL.createObjectURL(clip.blob);
+    link.download = clip.name;
+    link.textContent = 'Скачать MP4';
+    const del = document.createElement('button');
+    del.textContent = 'Удалить';
+    del.onclick = async () => {
+      await storeDelete('savedClips', clip.id);
+      await renderSavedClips();
+    };
+    actions.append(link, del);
+    card.append(main, actions);
+    root.append(card);
+  }
+}
+
+async function renderJobHistory() {
+  const root = document.getElementById('historyItems');
+  const items = (await storeAll('jobHistory')).sort((a, b) => b.createdAt - a.createdAt);
+  root.innerHTML = '';
+  if (!items.length) {
+    root.innerHTML = '<div class="empty-view">История появится после первой обработанной нарезки.</div>';
+    return;
+  }
+  for (const job of items) {
+    const card = document.createElement('article');
+    card.className = 'view-card';
+    const main = document.createElement('div');
+    main.className = 'view-card-main';
+    const title = document.createElement('b');
+    title.textContent = job.sourceType === 'youtube' ? 'Видео с YouTube' : 'Загруженный видеофайл';
+    const meta = document.createElement('small');
+    meta.textContent = job.source + ' · ' + job.clips.length + ' частей · ' + job.seconds + ' сек/часть · ' + new Date(job.createdAt).toLocaleString();
+    main.append(title, meta);
+    
+    const actions = document.createElement('div');
+    actions.className = 'view-actions';
+    for (const clip of job.clips) {
+      const link = document.createElement('a');
+      link.href = clip.url;
+      link.download = '';
+      link.textContent = 'Часть ' + clip.index;
+      actions.append(link);
+    }
+    card.append(main, actions);
+    root.append(card);
+  }
+}
+
+async function renderPlanForm() {
+  const select = document.getElementById('planClip');
+  const clips = (await storeAll('savedClips')).sort((a, b) => b.savedAt - a.savedAt);
+  select.innerHTML = '';
+  for (const c of clips) {
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.name + ' · ' + (c.source || 'видео');
+    select.append(o);
+  }
+  if (!clips.length) {
+    const o = document.createElement('option');
+    o.value = '';
+    o.textContent = 'Сначала сохраните клип в «Мои видео»';
+    select.append(o);
+  }
+  
+  const root = document.getElementById('planItems');
+  const plans = (await storeAll('publicationPlans')).sort((a, b) => a.publishAt - b.publishAt);
+  root.innerHTML = '';
+  if (!plans.length) {
+    root.innerHTML = '<div class="empty-view">Пока нет планов публикаций.</div>';
+    return;
+  }
+  for (const plan of plans) {
+    const card = document.createElement('article');
+    card.className = 'view-card';
+    const main = document.createElement('div');
+    main.className = 'view-card-main';
+    const title = document.createElement('b');
+    title.textContent = plan.clipName;
+    const meta = document.createElement('small');
+    meta.textContent = new Date(plan.publishAt).toLocaleString() + ' · ' + plan.privacy + ' · ' + plan.caption;
+    main.append(title, meta);
+    
+    const actions = document.createElement('div');
+    actions.className = 'view-actions';
+    const del = document.createElement('button');
+    del.textContent = 'Удалить план';
+    del.onclick = async () => {
+      await storeDelete('publicationPlans', plan.id);
+      await renderPlanForm();
+    };
+    actions.append(del);
+    card.append(main, actions);
+    root.append(card);
+  }
+}
+
+document.getElementById('savePlan').onclick = async () => {
+  const clip = (await storeAll('savedClips')).find(c => c.id === document.getElementById('planClip').value);
+  const date = document.getElementById('planAt').value;
+  if (!clip) { notify('Сначала сохраните готовый клип в «Мои видео»'); return; }
+  
+  const publishAt = new Date(date).getTime();
+  if (!Number.isFinite(publishAt) || publishAt < Date.now()) { notify('Выберите дату и время в будущем'); return; }
+  
+  const caption = document.getElementById('planCaption').value.trim();
+  if (!caption) { notify('Добавьте подпись или хэштеги'); return; }
+  
+  await storePut('publicationPlans', {
+    id: crypto.randomUUID(), clipId: clip.id, clipName: clip.name,
+    publishAt, privacy: document.getElementById('planPrivacy').value,
+    caption, createdAt: Date.now(), status: 'draft'
+  });
+  document.getElementById('planCaption').value = '';
+  await renderPlanForm();
+  notify('План сохранён в этом браузере');
+};
+
+// --- TikTok OAuth ---
+async function refreshTikTokStatus() {
+  const label = document.getElementById('tiktokConnectionState');
+  const connect = document.getElementById('connectTikTok');
+  const disconnect = document.getElementById('disconnectTikTok');
+  try {
+    const r = await fetch('/api/tiktok/status', { cache: 'no-store' });
+    const d = await r.json();
+    document.getElementById('tiktokRedirectUri').textContent = d.redirectUri || 'https://kadr-story-cutter.onrender.com/api/tiktok/callback';
+    
+    if (!d.configured) {
+      label.textContent = 'Владелец сайта должен добавить TikTok Client Key, Client Secret и Session Secret в переменные Render.';
+      connect.disabled = true;
+      disconnect.style.display = 'none';
+      return;
+    }
+    connect.disabled = false;
+    if (d.connected) {
+      label.textContent = 'Аккаунт подключён: ' + (d.displayName || 'TikTok') + (d.publishScope ? ' · разрешение публикации выдано' : ' · разрешение video.publish пока не выдано');
+      connect.style.display = 'none';
+      disconnect.style.display = 'inline-block';
+    } else {
+      label.textContent = d.error || 'Аккаунт не подключён. Нажмите кнопку и подтвердите доступ на странице TikTok.';
+      connect.style.display = 'inline-block';
+      disconnect.style.display = 'none';
+    }
+  } catch {
+    label.textContent = 'Не удалось проверить подключение. Обновите страницу.';
+  }
+}
+
+document.getElementById('connectTikTok').onclick = () => { location.href = '/api/tiktok/connect'; };
+document.getElementById('disconnectTikTok').onclick = async () => {
+  if (!confirm('Отключить TikTok и отозвать разрешение приложения?')) return;
+  const r = await fetch('/api/tiktok/disconnect', { method: 'POST' });
+  if (r.ok) { await refreshTikTokStatus(); notify('TikTok отключён'); }
+};
+document.getElementById('copyTikTokRedirect').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById('tiktokRedirectUri').textContent);
+    notify('Redirect URI скопирован');
+  } catch { notify('Скопируйте Redirect URI вручную'); }
+};
+
+const ttResult = new URLSearchParams(location.search).get('tiktok');
+if (ttResult) {
+  if (ttResult === 'connected') {
+    showAppView('publish');
+    refreshTikTokStatus().then(() => notify('Аккаунт TikTok подключён'));
+  } else {
+    showAppView('publish');
+    refreshTikTokStatus();
+    notify(ttResult === 'denied' ? 'Вы отменили вход в TikTok' : 'Не удалось подключить TikTok. Проверьте приложение и Redirect URI');
+  }
+} else {
+  refreshTikTokStatus();
+}
+
+// --- Init ---
+fetch('/api/health').then(r => r.json()).then(info => {
+  if (info.localCookies) {
+    document.getElementById('localCookieOptions').style.display = 'flex';
+    document.getElementById('processingNote').textContent = 'Локальный режим: выбранный браузер используется только для чтения cookies на этом компьютере. Cookies не отправляются на Render. Если YouTube ограничивает загрузку, обновите страницу YouTube в выбранном браузере и повторите попытку.';
+  }
+}).catch(() => {});
+
+drawProfiles().catch(() => {
+  document.getElementById('jobState').textContent = 'Хранилище баннеров недоступно в этом браузере.';
+});
 </script>
-<script>
-// Banner profiles are stored locally in IndexedDB; only the selected profile is sent to the local video worker.
-const bannerDB=new Promise((resolve,reject)=>{const q=indexedDB.open('kadr-banner-profiles',3);q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains('profiles'))db.createObjectStore('profiles',{keyPath:'id'});if(!db.objectStoreNames.contains('savedClips'))db.createObjectStore('savedClips',{keyPath:'id'});if(!db.objectStoreNames.contains('jobHistory'))db.createObjectStore('jobHistory',{keyPath:'id'});if(!db.objectStoreNames.contains('publicationPlans'))db.createObjectStore('publicationPlans',{keyPath:'id'})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});let selectedProfile=localStorage.getItem('kadr-selected-banner')||null;
-async function storeAll(name){const db=await bannerDB;return new Promise((res,rej)=>{const q=db.transaction(name).objectStore(name).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function storePut(name,value){const db=await bannerDB;return new Promise((res,rej)=>{const q=db.transaction(name,'readwrite').objectStore(name).put(value);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
-async function storeDelete(name,id){const db=await bannerDB;return new Promise((res,rej)=>{const q=db.transaction(name,'readwrite').objectStore(name).delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
-async function renderSavedClips(){const root=document.getElementById('libraryItems'),items=(await storeAll('savedClips')).sort((a,b)=>b.savedAt-a.savedAt);root.innerHTML='';if(!items.length){root.innerHTML='<div class="empty-view">Пока нет сохранённых клипов. После нарезки нажмите «Сохранить в мои видео».</div>';return}for(const clip of items){const card=document.createElement('article');card.className='view-card';const main=document.createElement('div');main.className='view-card-main';const title=document.createElement('b');title.textContent=clip.name;const meta=document.createElement('small');meta.textContent=(clip.source||'Видео')+' · '+(clip.start||'')+' — '+(clip.end||'')+' · '+new Date(clip.savedAt).toLocaleString();main.append(title,meta);const actions=document.createElement('div');actions.className='view-actions';const link=document.createElement('a');link.className='accent';link.href=URL.createObjectURL(clip.blob);link.download=clip.name;link.textContent='Скачать MP4';const del=document.createElement('button');del.textContent='Удалить';del.onclick=async()=>{await storeDelete('savedClips',clip.id);await renderSavedClips()};actions.append(link,del);card.append(main,actions);root.append(card)}}
-async function renderJobHistory(){const root=document.getElementById('historyItems'),items=(await storeAll('jobHistory')).sort((a,b)=>b.createdAt-a.createdAt);root.innerHTML='';if(!items.length){root.innerHTML='<div class="empty-view">История появится после первой обработанной нарезки.</div>';return}for(const job of items){const card=document.createElement('article');card.className='view-card';const main=document.createElement('div');main.className='view-card-main';const title=document.createElement('b');title.textContent=job.sourceType==='youtube'?'Видео с YouTube':'Загруженный видеофайл';const meta=document.createElement('small');meta.textContent=job.source+' · '+job.clips.length+' частей · '+job.seconds+' сек/часть · '+job.aspect+' · '+new Date(job.createdAt).toLocaleString();main.append(title,meta);const actions=document.createElement('div');actions.className='view-actions';for(const clip of job.clips){const link=document.createElement('a');link.href=clip.url;link.download='';link.textContent='Часть '+clip.index;actions.append(link)}card.append(main,actions);root.append(card)}}
-async function renderPlanForm(){const select=document.getElementById('planClip'),clips=(await storeAll('savedClips')).sort((a,b)=>b.savedAt-a.savedAt);select.innerHTML='';for(const c of clips){const o=document.createElement('option');o.value=c.id;o.textContent=c.name+' · '+(c.source||'видео');select.append(o)}if(!clips.length){const o=document.createElement('option');o.value='';o.textContent='Сначала сохраните клип в «Мои видео»';select.append(o)}const root=document.getElementById('planItems'),plans=(await storeAll('publicationPlans')).sort((a,b)=>a.publishAt-b.publishAt);root.innerHTML='';if(!plans.length){root.innerHTML='<div class="empty-view">Пока нет планов публикаций.</div>';return}for(const plan of plans){const card=document.createElement('article');card.className='view-card';const main=document.createElement('div');main.className='view-card-main';const title=document.createElement('b');title.textContent=plan.clipName;const meta=document.createElement('small');meta.textContent=new Date(plan.publishAt).toLocaleString()+' · '+plan.privacy+' · '+plan.caption;main.append(title,meta);const actions=document.createElement('div');actions.className='view-actions';const del=document.createElement('button');del.textContent='Удалить план';del.onclick=async()=>{await storeDelete('publicationPlans',plan.id);await renderPlanForm()};actions.append(del);card.append(main,actions);root.append(card)}}
-document.getElementById('savePlan').onclick=async()=>{const clip=(await storeAll('savedClips')).find(c=>c.id===document.getElementById('planClip').value),date=document.getElementById('planAt').value;if(!clip){notify('Сначала сохраните готовый клип в «Мои видео»');return}const publishAt=new Date(date).getTime();if(!Number.isFinite(publishAt)||publishAt<Date.now()){notify('Выберите дату и время в будущем');return}const caption=document.getElementById('planCaption').value.trim();if(!caption){notify('Добавьте подпись или хэштеги');return}await storePut('publicationPlans',{id:crypto.randomUUID(),clipId:clip.id,clipName:clip.name,publishAt,privacy:document.getElementById('planPrivacy').value,caption,createdAt:Date.now(),status:'draft'});document.getElementById('planCaption').value='';await renderPlanForm();notify('План сохранён в этом браузере')};
-async function refreshTikTokStatus(){const label=document.getElementById('tiktokConnectionState'),connect=document.getElementById('connectTikTok'),disconnect=document.getElementById('disconnectTikTok');try{const r=await fetch('/api/tiktok/status',{cache:'no-store'}),d=await r.json();document.getElementById('tiktokRedirectUri').textContent=d.redirectUri||'https://kadr-story-cutter.onrender.com/api/tiktok/callback';if(!d.configured){label.textContent='Владелец сайта должен добавить TikTok Client Key, Client Secret и случайный Session Secret в переменные Render. Секреты нельзя отправлять в чат или хранить в коде.';connect.disabled=true;disconnect.style.display='none';return}connect.disabled=false;if(d.connected){label.textContent='Аккаунт подключён: '+(d.displayName||'TikTok')+(d.publishScope?' · разрешение публикации выдано':' · разрешение video.publish пока не выдано');connect.style.display='none';disconnect.style.display='inline-block'}else{label.textContent=d.error||'Аккаунт не подключён. Нажмите кнопку и подтвердите доступ на странице TikTok.';connect.style.display='inline-block';disconnect.style.display='none'}}catch{label.textContent='Не удалось проверить подключение. Обновите страницу.'}}
-document.getElementById('connectTikTok').onclick=()=>{location.href='/api/tiktok/connect'};document.getElementById('disconnectTikTok').onclick=async()=>{if(!confirm('Отключить TikTok и отозвать разрешение приложения?'))return;const r=await fetch('/api/tiktok/disconnect',{method:'POST'});if(r.ok){await refreshTikTokStatus();notify('TikTok отключён')}};document.getElementById('copyTikTokRedirect').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('tiktokRedirectUri').textContent);notify('Redirect URI скопирован')}catch{notify('Скопируйте Redirect URI вручную')}};const ttResult=new URLSearchParams(location.search).get('tiktok');if(ttResult){if(ttResult==='connected'){showAppView('publish');refreshTikTokStatus().then(()=>notify('Аккаунт TikTok подключён'))}else{showAppView('publish');refreshTikTokStatus();notify(ttResult==='denied'?'Вы отменили вход в TikTok':'Не удалось подключить TikTok. Проверьте приложение и Redirect URI')}}else refreshTikTokStatus();
-function showAppView(view){document.querySelectorAll('main.main > :not(.panel-view)').forEach(el=>el.style.display=view==='new'?'':'none');document.querySelectorAll('.panel-view').forEach(el=>el.style.display='none');document.querySelectorAll('.side .nav').forEach(el=>el.classList.toggle('active',el.dataset.view===view));if(view==='library'){document.getElementById('libraryView').style.display='block';renderSavedClips().catch(()=>{})}else if(view==='history'){document.getElementById('historyView').style.display='block';renderJobHistory().catch(()=>{})}else if(view==='publish'){document.getElementById('publishView').style.display='block';renderPlanForm().catch(()=>{})}window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('.side .nav[data-view]').forEach(b=>b.onclick=()=>showAppView(b.dataset.view));
-async function allProfiles(){const db=await bannerDB;return new Promise((res,rej)=>{const q=db.transaction('profiles').objectStore('profiles').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function profilePut(value){const db=await bannerDB;return new Promise((res,rej)=>{const q=db.transaction('profiles','readwrite').objectStore('profiles').put(value);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
-async function profileDelete(id){const db=await bannerDB;return new Promise((res,rej)=>{const q=db.transaction('profiles','readwrite').objectStore('profiles').delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
-function blobUrl(blob){return URL.createObjectURL(blob)}
-async function drawProfiles(){const list=document.getElementById('bannerList'),profiles=await allProfiles();list.innerHTML='';document.getElementById('profileCount').textContent=`${profiles.length} сохранено`;if(!profiles.length){list.innerHTML='<div class="small">Пока пусто — загрузите изображение баннера выше.</div>';selectedProfile=null;localStorage.removeItem('kadr-selected-banner');document.getElementById('selectedBannerLabel').textContent='Выберите профиль в библиотеке ниже';document.getElementById('selectedBannerPreview').style.display='none';return}if(!profiles.some(p=>p.id===selectedProfile))selectedProfile=profiles[0].id;for(const p of profiles){const card=document.createElement('div');card.className='banner-item'+(p.id===selectedProfile?' selected':'');card.onclick=()=>selectProfile(p.id);const img=(p.type||p.blob.type||'').startsWith('video/')?document.createElement('video'):document.createElement('img');img.src=blobUrl(p.blob);img.alt='';if(img.tagName==='VIDEO'){img.muted=true;img.loop=true;img.autoplay=true;img.playsInline=true;}const name=document.createElement('span');name.className='bn-name';name.textContent=p.name;const pick=document.createElement('button');pick.className='pick';pick.textContent=p.id===selectedProfile?'Выбран':'Выбрать';pick.onclick=e=>{e.stopPropagation();selectProfile(p.id)};const rename=document.createElement('button');rename.textContent='Переименовать';rename.onclick=async e=>{e.stopPropagation();const n=prompt('Название профиля баннера',p.name);if(n&&n.trim()){p.name=n.trim().slice(0,50);await profilePut(p);drawProfiles()}};const del=document.createElement('button');del.textContent='Удалить';del.onclick=async e=>{e.stopPropagation();await profileDelete(p.id);if(selectedProfile===p.id)selectedProfile=null;drawProfiles()};card.append(img,name,pick,rename,del);list.append(card)}localStorage.setItem('kadr-selected-banner',selectedProfile);const chosen=profiles.find(p=>p.id===selectedProfile);document.getElementById('selectedBannerLabel').textContent=chosen?.name||'Баннер выбран';let prev=document.getElementById('selectedBannerPreview');if(chosen){const isVideo=(chosen.type||chosen.blob.type||'').startsWith('video/');if((prev.tagName==='VIDEO')!==isVideo){const next=document.createElement(isVideo?'video':'img');next.id='selectedBannerPreview';next.style.cssText=prev.style.cssText;next.alt='Выбранный баннер';prev.replaceWith(next);prev=next}prev.src=blobUrl(chosen.blob);if(isVideo){prev.muted=true;prev.loop=true;prev.autoplay=true;prev.playsInline=true}prev.style.display='block'}}
-async function selectProfile(id){selectedProfile=id;localStorage.setItem('kadr-selected-banner',id);await drawProfiles()}
-document.getElementById('bannerFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){notify('Баннер должен быть меньше 50 МБ');e.target.value='';return}if(!['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)){notify('Поддерживаются PNG, JPG, WebP, GIF, MP4, WebM и MOV');return}let name=prompt('Название профиля баннера',f.name.replace(/\.[^.]+$/,''));if(name===null){e.target.value='';return}name=name.trim()||f.name;try{const id=crypto.randomUUID();await profilePut({id,name:name.slice(0,50),blob:f,type:f.type,createdAt:Date.now()});selectedProfile=id;localStorage.setItem('kadr-selected-banner',id);await drawProfiles();notify('Баннер сохранён в профилях')}catch(err){notify('Не удалось сохранить баннер в браузере')}e.target.value=''};
-fetch('/api/health').then(r=>r.json()).then(info=>{if(info.localCookies){document.getElementById('localCookieOptions').style.display='flex';document.getElementById('processingNote').textContent='Локальный режим: выбранный браузер используется только для чтения cookies на этом компьютере. Cookies не отправляются на Render. Если YouTube ограничивает загрузку, обновите страницу YouTube в выбранном браузере и повторите попытку.'}}).catch(()=>{});
-drawProfiles().catch(()=>{document.getElementById('jobState').textContent='Хранилище баннеров недоступно в этом браузере.'});
-document.getElementById('analyze').onclick=()=>{const input=document.getElementById('url'),state=document.getElementById('jobState'),raw=input.value.trim();try{const u=new URL(raw);if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(u.hostname))throw new Error();state.textContent='Ссылка принята. Выберите интервал, баннер и при необходимости субтитры.';document.querySelector('.local-work').scrollIntoView({behavior:'smooth',block:'center'})}catch{notify('Вставьте корректную ссылку на YouTube');input.focus()}};
-let sourceMode='youtube';function setSourceMode(mode){sourceMode=mode;document.getElementById('youtubeSource').style.display=mode==='youtube'?'block':'none';document.getElementById('fileSource').style.display=mode==='file'?'block':'none';document.getElementById('modeYoutube').classList.toggle('active',mode==='youtube');document.getElementById('modeFile').classList.toggle('active',mode==='file');document.getElementById('jobState').textContent=mode==='youtube'?'YouTube обрабатывается на сервере; при ограничении IP используйте загрузку файлом.':'Выберите локальный видеофайл — он будет нарезан без обращения к YouTube.'}document.getElementById('modeYoutube').onclick=()=>setSourceMode('youtube');document.getElementById('modeFile').onclick=()=>setSourceMode('file');document.getElementById('sourceVideoFile').onchange=e=>{const f=e.target.files[0];document.getElementById('sourceFileLabel').textContent=f?`${f.name} · ${(f.size/1024/1024).toFixed(1)} МБ`:'MP4, MOV, M4V, WebM или MKV · максимум 1 ГБ'};
-document.getElementById('startCut').onclick=async()=>{const url=document.getElementById('url').value.trim(),file=document.getElementById('sourceVideoFile').files[0],sourceType=sourceMode,seconds=Number(document.getElementById('partSeconds').value),placement=document.getElementById('placement').value,captions=document.getElementById('subtitles').checked,cookieBrowser=document.getElementById('cookieBrowser')?.value||'',btn=document.getElementById('startCut'),state=document.getElementById('jobState'),out=document.getElementById('realResults'),bar=document.getElementById('progressBar');if(sourceMode==='youtube'&&!url){notify('Вставьте ссылку на YouTube-видео');return}if(sourceMode==='file'&&!file){notify('Сначала выберите видеофайл');return}if(sourceMode==='youtube'){try{const u=new URL(url);if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(u.hostname))throw new Error()}catch{notify('Вставьте корректную ссылку на YouTube');return}}if(file&&file.size>1024*1024*1024){notify('Файл больше 1 ГБ. Выберите файл меньшего размера');return}if(!Number.isFinite(seconds)||seconds<5||seconds>3600){notify('Длительность должна быть от 5 до 3600 секунд');return}const profile=(await allProfiles()).find(p=>p.id===selectedProfile);if(!profile){notify('Сначала добавьте и выберите баннер');return}btn.disabled=true;btn.textContent=sourceMode==='file'?'Загружаю файл…':'Подготовка…';state.textContent=sourceMode==='file'?'Передаю видеофайл на обработчик…':'Отправляю задачу обработчику…';document.getElementById('progress').style.display='block';bar.style.width='1%';out.innerHTML='';try{let res;if(sourceMode==='file'){const form=new FormData();form.append('video',file,file.name);form.append('banner',profile.blob,profile.name);form.append('options',JSON.stringify({seconds,placement,captions,aspect:document.getElementById('aspect').value}));res=await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/cut-file');xhr.upload.onprogress=e=>{if(e.lengthComputable){const pct=e.loaded/e.total;bar.style.width=`${Math.max(1,pct*10)}%`;state.textContent=`Загружаю видеофайл… ${Math.round(pct*100)}%`}};xhr.onload=()=>{let data;try{data=JSON.parse(xhr.responseText)}catch{data={error:'Ответ обработчика не распознан'}};resolve({ok:xhr.status>=200&&xhr.status<300,json:async()=>data,status:xhr.status})};xhr.onerror=()=>reject(new Error('Не удалось отправить файл. Проверьте соединение и попробуйте ещё раз.'));xhr.send(form)})}else{const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Не удалось прочитать баннер'));r.readAsDataURL(profile.blob)});res=await fetch('/api/cut',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,seconds,placement,captions,cookieBrowser,aspect:document.getElementById('aspect').value,banner:dataUrl,bannerName:profile.name})})}const started=await res.json().catch(()=>({error:'Ответ обработчика не распознан'}));if(!res.ok)throw new Error(started.error||`Ошибка сервера ${res.status}`);if(!started.jobId)throw new Error('Обработчик не создал задание');let result;while(true){await new Promise(r=>setTimeout(r,1500));const check=await fetch(`/api/jobs/${started.jobId}`,{cache:'no-store'});result=await check.json().catch(()=>({error:'Не удалось прочитать статус задания'}));if(!check.ok)throw new Error(result.error||`Ошибка статуса ${check.status}`);state.textContent=result.message||'Обрабатываю видео…';bar.style.width=`${Math.max(10,result.progress||0)}%`;if(result.status==='error')throw new Error(result.error||'Ошибка обработки');if(result.status==='done')break}bar.style.width='100%';state.textContent=`Готово: ${result.clips.length} частей · ${result.duration.toFixed(1)} сек исходного видео`;const historyRecord={id:started.jobId,createdAt:Date.now(),sourceType,source:sourceMode==='youtube'?url:file.name,seconds,aspect:document.getElementById('aspect').value,captions,clips:result.clips};storePut('jobHistory',historyRecord).then(renderJobHistory).catch(()=>{});result.clips.forEach(c=>{const item=document.createElement('div');item.className='real-clip';const title=document.createElement('b');title.textContent=`Часть ${c.index}`;const time=document.createElement('span');time.textContent=`${c.start} — ${c.end}`;const a=document.createElement('a');a.href=c.url;a.className='result-link';a.textContent='Скачать MP4';const keep=document.createElement('button');keep.className='result-link';keep.textContent='Сохранить в мои видео';keep.onclick=async()=>{keep.disabled=true;keep.textContent='Сохраняю…';try{const resp=await fetch(c.url);if(!resp.ok)throw new Error('Файл результата больше недоступен');const blob=await resp.blob();await storePut('savedClips',{id:crypto.randomUUID(),jobId:started.jobId,index:c.index,name:'Кадр-'+String(c.index).padStart(2,'0')+'.mp4',source:sourceMode==='youtube'?url:file.name,start:c.start,end:c.end,blob,savedAt:Date.now()});keep.textContent='Сохранено ✓';notify('Клип добавлен в «Мои видео»')}catch(err){keep.disabled=false;keep.textContent='Сохранить в мои видео';notify(err.message||'Не удалось сохранить клип')}};item.append(title,time,a,keep);out.append(item)});notify('Нарезка готова')}catch(e){state.textContent=e.message.includes('Failed to fetch')?'Сервер обработки временно недоступен. Обновите страницу через минуту и попробуйте снова.':e.message;notify('Не удалось обработать видео')}finally{btn.disabled=false;btn.textContent='Нарезать и добавить'}};
-</script></body></html>
+</body>
+</html>
