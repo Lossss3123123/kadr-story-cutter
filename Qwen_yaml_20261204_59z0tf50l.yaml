@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: kadr-story-cutter
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
