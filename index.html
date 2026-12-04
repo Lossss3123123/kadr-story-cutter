@@ -93,6 +93,7 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;transition:transfo
 .check-option{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 11px;border:1px solid #30303d;border-radius:12px;background:#0c0c11;color:#e5e9e6;font-size:12px}
 .check-option input{width:17px;height:17px;accent-color:var(--gold)}
 .check-option small{color:#89918d;font-size:10px}
+.local-cookies{min-width:180px}
 .local-note{font-size:11px;line-height:1.6;color:#858c89;margin-top:13px}
 .job-progress{height:10px;background:#1c1c26;border-radius:8px;margin:14px 0 6px;overflow:hidden;display:none}
 .job-progress i{display:block;background:linear-gradient(90deg,#f7d987,#d4a437,#f3d27a);background-size:200% 100%;animation:shimmer 1.6s linear infinite;height:100%;width:0;transition:width .3s;border-radius:8px}
@@ -142,6 +143,13 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;transition:transfo
 .view-actions{display:flex;gap:8px;flex-wrap:wrap}
 .view-actions button,.view-actions a{background:#1c1c26;border:1px solid #33333d;color:#dce1d9;border-radius:10px;padding:8px 10px;font-size:11px;text-decoration:none}
 .view-actions .accent{background:linear-gradient(135deg,#f3d27a,#d4a437);color:#241a04;border:0;font-weight:700}
+.redirect-hint{display:block;margin-top:9px;color:#b3b8ac}.redirect-hint code{color:#e8dcb8}
+.tiktok-connect-actions{margin-top:12px}
+.publish-note{background:linear-gradient(160deg,#171308,#101015);border:1px solid rgba(227,184,78,.3);padding:13px;border-radius:12px;color:#b5ac93;font-size:12px;line-height:1.6;margin-bottom:16px}
+.publish-note b{color:var(--gold2)}
+.plan-caption-label{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.plan-caption-label textarea{resize:vertical;background:#0c0c11;border:1px solid #30303d;color:#e7e9e4;border-radius:12px;padding:11px;font:inherit}
+.plan-list-title{font:600 13px Manrope;margin:23px 0 11px}
 .empty-view{padding:26px;text-align:center;color:#858b8a;border:1px dashed #3d3a2e;border-radius:12px}
 .upload-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:28px;background:linear-gradient(135deg,#f7d987 0%,#d4a437 50%,#f0cd6f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
 .upload-subtitle{font-size:13px;color:#b8a88a;line-height:1.5}
@@ -170,7 +178,6 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;transition:transfo
 .ed-part .ed-part-info{padding:9px 10px}
 .ed-part .ed-part-info b{display:block;font-size:11px;color:#efe6cf;margin-bottom:3px}
 .ed-part .ed-part-info span{font-size:10px;color:#8e9692}
-.ed-part .ed-part-info .sec{font-size:10px;color:var(--gold2);font-weight:700;margin-top:2px}
 .ed-timeline{padding:12px 18px;border-top:1px solid #23232e;background:#0d0d12}
 .ed-timeline-label{font-size:10px;color:#818788;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
 .ed-tl-track{display:flex;gap:4px;height:34px}
@@ -194,27 +201,30 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;transition:transfo
 </head>
 <body><div class="app">
 <header class="topbar"><div class="brand"><div class="logo">К</div>кадр<span>STORY STUDIO</span></div><div class="top-right"><span>Мои проекты</span><span>Помощь</span><div class="avatar">А</div></div></header>
-<div class="layout"><aside class="side"><div class="project-label">Рабочее пространство</div><button class="nav active" type="button" data-view="new"><span class="ico">✦</span>Новая нарезка</button><button class="nav" type="button" data-view="library"><span class="ico">▤</span>Мои видео</button><button class="nav" type="button" data-view="history"><span class="ico">◷</span>История</button><div class="side-note"><b>Умный монтаж</b>Ищем законченные мысли, сильные моменты и паузы для комфортного просмотра.</div></aside>
+<div class="layout"><aside class="side"><div class="project-label">Рабочее пространство</div><button class="nav active" type="button" data-view="new"><span class="ico">✦</span>Новая нарезка</button><button class="nav" type="button" data-view="library"><span class="ico">▤</span>Мои видео</button><button class="nav" type="button" data-view="history"><span class="ico">◷</span>История</button><button class="nav" type="button" data-view="publish"><span class="ico">↗</span>План TikTok</button><div class="side-note"><b>Умный монтаж</b>Ищем законченные мысли, сильные моменты и паузы для комфортного просмотра.</div></aside>
 <main class="main"><div class="title-row"><div><div class="eyebrow">РАВНЫЕ КЛИПЫ И ВАШ БАННЕР</div><h1>Новая нарезка</h1><p>Вставьте ссылку YouTube или загрузите видеофайл, задайте интервал и выберите баннер.</p></div><div class="step"><strong>01</strong> Ссылка › 02 Настройки › 03 Клип</div></div>
-<section class="source-card"><div class="section-head"><h2>Источник видео</h2><span class="small">Выберите способ загрузки</span></div><div class="source-modes"><button type="button" class="source-mode active" id="modeYoutube">Ссылка YouTube</button><button type="button" class="source-mode" id="modeFile">Видео файлом</button></div><div id="youtubeSource"><div class="url-row"><input class="url-input" id="url" placeholder="https://www.youtube.com/watch?v=…"><button class="primary" id="analyze">Подготовить видео</button></div><div class="source-meta"><span class="dot"></span><span>Ссылка обрабатывается с сервера через yt-dlp.</span></div></div><div class="source-file" id="fileSource"><label class="drop"><div class="upload-title">＋ Выбрать видеофайл</div><div class="upload-subtitle" id="sourceFileLabel">MP4, MOV, M4V, WebM или MKV · максимум 1 ГБ</div><input id="sourceVideoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.m4v"></label><div class="preview-wrap" id="previewWrap"><video id="preview" muted playsinline controls></video></div><div class="source-hint">Файл передаётся обработчику сайта.</div></div></section>
-<section class="local-work"><h2>Равные части и баннер</h2><p class="lead">Выберите сохранённый баннер или добавьте новый.</p><div id="resumeBanner" style="display:none" class="resume-banner"><div class="resume-info"><div class="resume-title" id="resumeTitle">🔄 Найдена активная нарезка</div><div class="resume-meta" id="resumeMeta"></div></div><button id="resumeBtn">Продолжить</button><button class="resume-dismiss" id="dismissResume">✕</button></div><div class="upload-grid"><label class="drop"><b>＋ Добавить баннер в библиотеку</b><span>PNG, JPG, WebP, GIF или MP4/WebM/MOV · до 50 МБ</span><input id="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label><div class="drop" style="cursor:default"><b>◇ Баннер для этой нарезки</b><span id="selectedBannerLabel">Выберите профиль в библиотеке ниже</span><img id="selectedBannerPreview" style="display:none;max-height:60px;max-width:100%;object-fit:contain" alt=""></div></div><div class="banner-library"><div class="library-head"><b>Профили баннеров</b><small id="profileCount">0 сохранено</small></div><div class="banner-list" id="bannerList"></div></div><div class="controls-row"><label class="control-label">Длительность части, секунд<input id="partSeconds" type="number" min="5" max="3600" value="60"></label><label class="control-label">Формат кадра<select id="aspect"><option value="original">Как в источнике</option><option value="9:16" selected>Вертикальный 9:16 · TikTok</option><option value="1:1">Квадрат 1:1</option><option value="16:9">Горизонтальный 16:9</option></select></label><label class="control-label">Положение баннера<select id="placement"><option value="auto">Авто</option><option value="top">Сверху</option><option value="bottom">Снизу</option></select></label><label class="check-option"><input id="subtitles" type="checkbox"><span>Добавить субтитры<br><small>Русский или английский</small></span></label><button class="primary" id="startCut">Нарезать и добавить</button><button class="stop-btn" id="stopCut" style="display:none">⏹ Остановить</button></div><div class="job-progress" id="progress"><i id="progressBar"></i></div><div class="job-state" id="jobState">Профили сохраняются в этом браузере.</div><div class="timer-display" id="timerDisplay" style="display:none"><span>⏱️</span><span id="timerText">--:--</span></div><div class="real-results" id="realResults"></div><p class="local-note" id="processingNote">Render обрабатывает видео на облачном сервере.</p></section>
+<section class="source-card"><div class="section-head"><h2>Источник видео</h2><span class="small">Выберите способ загрузки</span></div><div class="source-modes"><button type="button" class="source-mode active" id="modeYoutube">Ссылка YouTube</button><button type="button" class="source-mode" id="modeFile">Видео файлом</button></div><div id="youtubeSource"><div class="url-row"><input class="url-input" id="url" placeholder="https://www.youtube.com/watch?v=…"><button class="primary" id="analyze">Подготовить видео</button></div><div class="source-meta"><span class="dot"></span><span>Ссылка обрабатывается с сервера.</span></div></div><div class="source-file" id="fileSource"><label class="drop"><div class="upload-title">＋ Выбрать видеофайл</div><div class="upload-subtitle" id="sourceFileLabel">MP4, MOV, M4V, WebM или MKV · максимум 1 ГБ</div><input id="sourceVideoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.m4v"></label><div class="preview-wrap" id="previewWrap"><video id="preview" muted playsinline controls></video></div><div class="source-hint">Файл передаётся обработчику сайта.</div></div></section>
+<section class="local-work"><h2>Равные части и баннер</h2><p class="lead">Выберите сохранённый баннер или добавьте новый.</p><div id="resumeBanner" style="display:none" class="resume-banner"><div class="resume-info"><div class="resume-title" id="resumeTitle">🔄 Найдена активная нарезка</div><div class="resume-meta" id="resumeMeta"></div></div><button id="resumeBtn">Продолжить</button><button class="resume-dismiss" id="dismissResume">✕</button></div><div class="upload-grid"><label class="drop"><b>＋ Добавить баннер в библиотеку</b><span>PNG, JPG, WebP, GIF или MP4/WebM/MOV · до 50 МБ</span><input id="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label><div class="drop" style="cursor:default"><b>◇ Баннер для этой нарезки</b><span id="selectedBannerLabel">Выберите профиль в библиотеке ниже</span><img id="selectedBannerPreview" style="display:none;max-height:60px;max-width:100%;object-fit:contain" alt=""></div></div><div class="banner-library"><div class="library-head"><b>Профили баннеров</b><small id="profileCount">0 сохранено</small></div><div class="banner-list" id="bannerList"></div></div><div class="controls-row"><label class="control-label">Длительность части, секунд<input id="partSeconds" type="number" min="5" max="3600" value="60"></label><label class="control-label">Формат кадра<select id="aspect"><option value="original">Как в источнике</option><option value="9:16" selected>Вертикальный 9:16 · TikTok</option><option value="1:1">Квадрат 1:1</option><option value="16:9">Горизонтальный 16:9</option></select></label><label class="control-label">Положение баннера<select id="placement"><option value="auto">Авто</option><option value="top">Сверху</option><option value="bottom">Снизу</option></select></label><label class="check-option"><input id="subtitles" type="checkbox"><span>Добавить субтитры<br><small>Русский или английский</small></span></label><label class="control-label local-cookies" id="localCookieOptions" style="display:none">Cookies<select id="cookieBrowser"><option value="">Не использовать</option><option value="firefox">Firefox</option><option value="chrome">Chrome</option><option value="edge">Edge</option></select></label><button class="primary" id="startCut">Нарезать и добавить</button><button class="stop-btn" id="stopCut" style="display:none">⏹ Остановить</button></div><div class="job-progress" id="progress"><i id="progressBar"></i></div><div class="job-state" id="jobState">Профили сохраняются в этом браузере.</div><div class="timer-display" id="timerDisplay" style="display:none"><span>⏱️</span><span id="timerText">--:--</span></div><div class="real-results" id="realResults"></div><p class="local-note" id="processingNote">Render обрабатывает видео на облачном сервере.</p></section>
 <section class="settings"><div class="section-head"><h2>Как подготовить видео</h2></div><div class="setting-grid"><div class="setting"><div class="setting-head"><div class="setting-title">Место под баннер</div><span class="switch on" id="bannerSwitch"></span></div><div class="setting-desc">Оставить чистую зону.</div></div><div class="setting"><div class="setting-head"><div class="setting-title">Субтитры</div><span class="switch on" id="subSwitch"></span></div><div class="setting-desc">Распознаём речь.</div></div><div class="setting"><div class="setting-head"><div class="setting-title">Фокус нарезки</div></div><div class="setting-desc">Выбираем сцены.</div></div></div></section>
 <section class="results"><div class="results-top"><h2>Подобранные фрагменты</h2><button class="action-link" id="rerun">↻ Обновить</button></div><div id="clips"><article class="clip"><div class="thumb"><span class="scene">ДРЕВНИЙ РИМ</span><button class="play">▶</button><span class="duration">0:42</span></div><div class="clip-info"><h3 class="clip-title">Решение, изменившее ход войны</h3><p class="clip-desc">Контекст и вывод.</p><div class="chips"><span class="chip">Завязка → развязка</span></div><div class="banner-preview">ЗОНА БАННЕРА</div></div><div class="clip-actions"><span class="clip-time">12:18 — 13:00</span><span class="score">● Цельная история</span><button class="outline edit">Править</button><button class="export">Скачать</button></div></article></div><div class="status" id="status">Пример подборки.</div></section>
-<section class="panel-view" id="libraryView"><h2>Мои видео</h2><p>Клик по клипу открывает редактор.</p><div class="view-list" id="libraryItems"></div></section><section class="panel-view" id="historyView"><h2>История обработки</h2><p>Клик по записи открывает редактор с таймлайном.</p><div class="view-list" id="historyItems"></div></section><div class="footer"><span>Кадр</span><span>Черновик в браузере</span></div></main></div></div>
+<section class="panel-view" id="libraryView"><h2>Мои видео</h2><p>Клик по клипу открывает редактор.</p><div class="view-list" id="libraryItems"></div></section><section class="panel-view" id="historyView"><h2>История обработки</h2><p>Клик по записи открывает редактор.</p><div class="view-list" id="historyItems"></div></section><section class="panel-view" id="publishView"><h2>План публикаций TikTok</h2><div class="publish-note"><b>Подключение TikTok</b><br><span id="tiktokConnectionState">Проверяем…</span><div class="view-actions tiktok-connect-actions"><button class="accent" id="connectTikTok">Войти через TikTok</button><button id="disconnectTikTok" style="display:none">Отключить</button></div></div><div class="controls-row"><label class="control-label">Клип<select id="planClip"></select></label><label class="control-label">Дата<input id="planAt" type="datetime-local"></label><label class="control-label">Кто увидит<select id="planPrivacy"><option value="SELF_ONLY">Только я</option><option value="MUTUAL_FOLLOW_FRIENDS">Друзья</option><option value="PUBLIC_TO_EVERYONE">Все</option></select></label></div><label class="control-label plan-caption-label">Подпись<textarea id="planCaption" rows="4" maxlength="2200"></textarea></label><div class="view-actions"><button class="primary" id="savePlan">Сохранить план</button></div><h3 class="plan-list-title">Запланированные</h3><div class="view-list" id="planItems"></div></section><div class="footer"><span>Кадр</span><span>Черновик в браузере</span></div></main></div></div>
 <div class="toast" id="toast">Готово</div>
 <div class="editor-overlay" id="editorOverlay"><div class="editor-window"><div class="editor-topbar"><span class="ed-dot"></span><h3 id="edTitle">Редактор</h3><button class="ed-close" id="edClose">✕</button></div><div class="editor-body"><div class="editor-canvas"><div class="ed-stage" id="edStage"><div class="ed-empty">Загрузка…</div></div><div class="ed-timeline"><div class="ed-timeline-label">Таймлайн</div><div class="ed-tl-track" id="edTimeline"></div></div><div class="ed-filename">📄 <b id="edFilename">—</b></div></div><div class="editor-panel"><h4 class="ed-panel-title">Свойства</h4><div id="edStats"></div><div class="ed-actions" id="edActions"></div><div class="ed-note" id="edNote"></div></div></div><div class="editor-statusbar"><span id="edStatus">Готово</span></div></div></div>
 <script>
 (function(){
 'use strict';
 
+// Утилиты
 function notify(msg){var t=document.getElementById('toast');if(t){t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2300)}}
 function $(id){return document.getElementById(id)}
 function safe(fn){try{fn()}catch(e){console.error(e)}}
 
+// Переключатели
 var bannerSwitch=$('bannerSwitch'),subSwitch=$('subSwitch');
 if(bannerSwitch)bannerSwitch.onclick=function(){bannerSwitch.classList.toggle('on')};
 if(subSwitch)subSwitch.onclick=function(){subSwitch.classList.toggle('on')};
 
+// Навигация
 function showAppView(view){
   var mains=document.querySelectorAll('main.main > section:not(.panel-view)');
   for(var i=0;i<mains.length;i++)mains[i].style.display=view==='new'?'':'none';
@@ -222,16 +232,25 @@ function showAppView(view){
   for(var i=0;i<panels.length;i++)panels[i].style.display='none';
   var navs=document.querySelectorAll('.side .nav');
   for(var i=0;i<navs.length;i++)navs[i].classList.toggle('active',navs[i].getAttribute('data-view')===view);
-  if(view==='library'){console.log('rendering library');safe(renderSavedClips)}
-  else if(view==='history'){console.log('rendering history');safe(renderJobHistory)}
+  if(view==='library')safe(renderSavedClips);
+  else if(view==='history')safe(renderJobHistory);
+  else if(view==='publish')safe(renderPlanForm);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 var navs=document.querySelectorAll('.side .nav[data-view]');
-for(var i=0;i<navs.length;i++){(function(v){navs[i].onclick=function(){showAppView(v)}})(navs[i].getAttribute('data-view'))}
+for(var i=0;i<navs.length;i++){navs[i].onclick=(function(v){return function(){showAppView(v)}})(navs[i].getAttribute('data-view'))}
 
+// Drag & drop
 var drops=document.querySelectorAll('.drop');
-for(var i=0;i<drops.length;i++){(function(box){box.ondragover=function(e){e.preventDefault();box.style.borderColor='#e3b84e'};box.ondragleave=function(){box.style.borderColor=''};box.ondrop=function(e){e.preventDefault();box.style.borderColor='';var input=box.querySelector('input'),f=e.dataTransfer.files[0];if(!f)return;var dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change'))}})(drops[i])}
+for(var i=0;i<drops.length;i++){
+  (function(box){
+    box.ondragover=function(e){e.preventDefault();box.style.borderColor='#e3b84e'};
+    box.ondragleave=function(){box.style.borderColor=''};
+    box.ondrop=function(e){e.preventDefault();box.style.borderColor='';var input=box.querySelector('input'),f=e.dataTransfer.files[0];if(!f)return;var dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change'))};
+  })(drops[i]);
+}
 
+// Демо кнопки
 safe(function(){
   var analyze=$('analyze');if(analyze)analyze.onclick=function(){var u=$('url').value.trim();if(!u){$('url').focus();notify('Вставьте ссылку');return}notify('Ссылка принята')};
   var rerun=$('rerun');if(rerun)rerun.onclick=function(){notify('Подборка пересчитана')};
@@ -240,82 +259,71 @@ safe(function(){
   var plays=document.querySelectorAll('.play');for(var i=0;i<plays.length;i++)plays[i].onclick=function(){notify('Откройте клип в «Мои видео»')};
 });
 
-// ===== ИСПРАВЛЕНИЕ: версия 5 вместо 3 =====
-var bannerDB=new Promise(function(resolve,reject){
-  var q=indexedDB.open('kadr-banner-profiles',5);
-  q.onupgradeneeded=function(){
-    var db=q.result;
-    if(!db.objectStoreNames.contains('profiles'))db.createObjectStore('profiles',{keyPath:'id'});
-    if(!db.objectStoreNames.contains('savedClips'))db.createObjectStore('savedClips',{keyPath:'id'});
-    if(!db.objectStoreNames.contains('jobHistory'))db.createObjectStore('jobHistory',{keyPath:'id'});
-    if(!db.objectStoreNames.contains('publicationPlans'))db.createObjectStore('publicationPlans',{keyPath:'id'});
-    console.log('IndexedDB upgraded to version 5');
-  };
-  q.onsuccess=function(){console.log('IndexedDB opened v'+q.result.version);resolve(q.result)};
-  q.onerror=function(){console.error('IndexedDB error:',q.error);reject(q.error)};
-  q.onblocked=function(){console.warn('IndexedDB blocked — close other tabs with this site')};
-});
+// База данных
+var bannerDB=new Promise(function(resolve,reject){var q=indexedDB.open('kadr-banner-profiles',4);q.onupgradeneeded=function(){var db=q.result;if(!db.objectStoreNames.contains('profiles'))db.createObjectStore('profiles',{keyPath:'id'});if(!db.objectStoreNames.contains('savedClips'))db.createObjectStore('savedClips',{keyPath:'id'});if(!db.objectStoreNames.contains('jobHistory'))db.createObjectStore('jobHistory',{keyPath:'id'});if(!db.objectStoreNames.contains('publicationPlans'))db.createObjectStore('publicationPlans',{keyPath:'id'})};q.onsuccess=function(){resolve(q.result)};q.onerror=function(){reject(q.error)}});
 var selectedProfile=localStorage.getItem('kadr-selected-banner')||null;
 
-function storeAll(name){return new Promise(function(res,rej){bannerDB.then(function(db){var q=db.transaction(name).objectStore(name).getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){rej(q.error)}})})}
+function storeAll(name){return new Promise(function(res,rej){bannerDB.then(function(db){var q=db.transaction(name).objectStore(name).getAll();q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
 function storePut(name,value){return new Promise(function(res,rej){bannerDB.then(function(db){var q=db.transaction(name,'readwrite').objectStore(name).put(value);q.onsuccess=function(){res()};q.onerror=function(){rej(q.error)}})})}
 function storeDelete(name,id){return new Promise(function(res,rej){bannerDB.then(function(db){var q=db.transaction(name,'readwrite').objectStore(name).delete(id);q.onsuccess=function(){res()};q.onerror=function(){rej(q.error)}})})}
 
+// Профили баннеров
 function allProfiles(){return storeAll('profiles')}
 function profilePut(value){return storePut('profiles',value)}
 function profileDelete(id){return storeDelete('profiles',id)}
 function blobUrl(blob){return URL.createObjectURL(blob)}
 
 function drawProfiles(){
-  console.log('drawProfiles called');
   allProfiles().then(function(profiles){
-    console.log('profiles loaded:',profiles.length);
     var list=$('bannerList');if(!list)return;
     list.innerHTML='';
     var pc=$('profileCount');if(pc)pc.textContent=profiles.length+' сохранено';
-    if(!profiles.length){list.innerHTML='<div class="small">Пока пусто — загрузите изображение баннера выше.</div>';selectedProfile=null;localStorage.removeItem('kadr-selected-banner');var lbl=$('selectedBannerLabel');if(lbl)lbl.textContent='Выберите профиль в библиотеке ниже';var prev=$('selectedBannerPreview');if(prev)prev.style.display='none';return}
+    if(!profiles.length){list.innerHTML='<div class="small">Пока пусто.</div>';selectedProfile=null;localStorage.removeItem('kadr-selected-banner');var lbl=$('selectedBannerLabel');if(lbl)lbl.textContent='Выберите профиль';var prev=$('selectedBannerPreview');if(prev)prev.style.display='none';return}
     if(!profiles.some(function(p){return p.id===selectedProfile}))selectedProfile=profiles[0].id;
-    for(var i=0;i<profiles.length;i++){(function(p){
-      var card=document.createElement('div');card.className='banner-item'+(p.id===selectedProfile?' selected':'');
-      card.onclick=function(){selectProfile(p.id)};
-      var isVideo=(p.type||'').startsWith('video/');
-      var img=isVideo?document.createElement('video'):document.createElement('img');
-      img.src=blobUrl(p.blob);if(isVideo){img.muted=true;img.loop=true;img.autoplay=true;img.playsInline=true}
-      var name=document.createElement('span');name.className='bn-name';name.textContent=p.name;
-      var pick=document.createElement('button');pick.className='pick';pick.textContent=p.id===selectedProfile?'Выбран':'Выбрать';
-      pick.onclick=function(e){e.stopPropagation();selectProfile(p.id)};
-      var rename=document.createElement('button');rename.textContent='Переименовать';
-      rename.onclick=function(e){e.stopPropagation();var n=prompt('Название',p.name);if(n&&n.trim()){p.name=n.trim().slice(0,50);profilePut(p).then(drawProfiles)}};
-      var del=document.createElement('button');del.textContent='Удалить';
-      del.onclick=function(e){e.stopPropagation();profileDelete(p.id).then(function(){if(selectedProfile===p.id)selectedProfile=null;drawProfiles()})};
-      card.append(img,name,pick,rename,del);list.append(card);
-    })(profiles[i])}
+    for(var i=0;i<profiles.length;i++){
+      (function(p){
+        var card=document.createElement('div');card.className='banner-item'+(p.id===selectedProfile?' selected':'');
+        card.onclick=function(){selectProfile(p.id)};
+        var isVideo=(p.type||'').startsWith('video/');
+        var img=isVideo?document.createElement('video'):document.createElement('img');
+        img.src=blobUrl(p.blob);if(isVideo){img.muted=true;img.loop=true;img.autoplay=true;img.playsInline=true}
+        var name=document.createElement('span');name.className='bn-name';name.textContent=p.name;
+        var pick=document.createElement('button');pick.className='pick';pick.textContent=p.id===selectedProfile?'Выбран':'Выбрать';
+        pick.onclick=function(e){e.stopPropagation();selectProfile(p.id)};
+        var rename=document.createElement('button');rename.textContent='Переименовать';
+        rename.onclick=function(e){e.stopPropagation();var n=prompt('Название',p.name);if(n&&n.trim()){p.name=n.trim().slice(0,50);profilePut(p).then(drawProfiles)}};
+        var del=document.createElement('button');del.textContent='Удалить';
+        del.onclick=function(e){e.stopPropagation();profileDelete(p.id).then(function(){if(selectedProfile===p.id)selectedProfile=null;drawProfiles()})};
+        card.append(img,name,pick,rename,del);list.append(card);
+      })(profiles[i]);
+    }
     localStorage.setItem('kadr-selected-banner',selectedProfile);
     var chosen=profiles.find(function(p){return p.id===selectedProfile});
     var lbl=$('selectedBannerLabel');if(lbl)lbl.textContent=chosen?chosen.name:'Баннер выбран';
     var prev=$('selectedBannerPreview');
-    if(chosen&&prev){var isVideo=(chosen.type||'').startsWith('video/');if((prev.tagName==='VIDEO')!==isVideo){var next=document.createElement(isVideo?'video':'img');next.id='selectedBannerPreview';next.style.cssText=prev.style.cssText;prev.replaceWith(next);prev=next}prev.src=blobUrl(chosen.blob);if(isVideo){prev.muted=true;prev.loop=true;prev.autoplay=true;prev.playsInline=true}prev.style.display='block'}
-  }).catch(function(e){console.error('drawProfiles error:',e)})
+    if(chosen&&prev){
+      var isVideo=(chosen.type||'').startsWith('video/');
+      if((prev.tagName==='VIDEO')!==isVideo){var next=document.createElement(isVideo?'video':'img');next.id='selectedBannerPreview';next.style.cssText=prev.style.cssText;prev.replaceWith(next);prev=next}
+      prev.src=blobUrl(chosen.blob);if(isVideo){prev.muted=true;prev.loop=true;prev.autoplay=true;prev.playsInline=true}prev.style.display='block';
+    }
+  }).catch(function(e){console.error(e)});
 }
 
 function selectProfile(id){selectedProfile=id;localStorage.setItem('kadr-selected-banner',id);drawProfiles()}
 
 var bannerFile=$('bannerFile');
 if(bannerFile)bannerFile.onchange=function(e){
-  console.log('bannerFile changed');
-  var f=e.target.files[0];if(!f){console.log('no file');return}
-  console.log('file:',f.name,f.type,f.size);
+  var f=e.target.files[0];if(!f)return;
   if(f.size>50*1024*1024){notify('Баннер должен быть меньше 50 МБ');e.target.value='';return}
-  if(!['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)){notify('Неподдерживаемый формат: '+f.type);e.target.value='';return}
+  if(!['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)){notify('Неподдерживаемый формат');e.target.value='';return}
   var name=prompt('Название профиля баннера',f.name.replace(/\.[^.]+$/,''));if(name===null){e.target.value='';return}
   name=name.trim()||f.name;
   var id=crypto.randomUUID();
-  console.log('saving profile:',id,name);
   profilePut({id:id,name:name.slice(0,50),blob:f,type:f.type,createdAt:Date.now()}).then(function(){
-    console.log('profile saved');
     selectedProfile=id;localStorage.setItem('kadr-selected-banner',id);drawProfiles();notify('Баннер сохранён');e.target.value='';
-  }).catch(function(err){console.error('save error:',err);notify('Не удалось сохранить: '+err.message);e.target.value=''})};
+  }).catch(function(err){notify('Не удалось сохранить');e.target.value=''})};
 
+// Режимы источника
 var sourceMode='youtube';
 function setSourceMode(mode){
   sourceMode=mode;
@@ -324,7 +332,7 @@ function setSourceMode(mode){
   if(fs)fs.style.display=mode==='file'?'block':'none';
   if(my)my.classList.toggle('active',mode==='youtube');
   if(mf)mf.classList.toggle('active',mode==='file');
-  if(js)js.textContent=mode==='youtube'?'YouTube обрабатывается на сервере через yt-dlp.':'Выберите видеофайл.';
+  if(js)js.textContent=mode==='youtube'?'YouTube обрабатывается на сервере.':'Выберите видеофайл.';
 }
 var my=$('modeYoutube'),mf=$('modeFile');
 if(my)my.onclick=function(){setSourceMode('youtube')};
@@ -337,6 +345,7 @@ if(svf)svf.onchange=function(e){
   if(f){var pv=$('preview');if(pv){pv.src=URL.createObjectURL(f);var pw=$('previewWrap');if(pw)pw.style.display='block'}}
 };
 
+// Нарезка
 var currentJob=null,pollTimer=null,isAborted=false;
 var stopCut=$('stopCut');
 if(stopCut)stopCut.onclick=function(){
@@ -449,20 +458,17 @@ function makeJob(meta){return {jobId:meta.jobId,source:meta.source,sourceType:me
 
 var startCut=$('startCut');
 if(startCut)startCut.onclick=function(){
-  console.log('startCut clicked');
   if(currentJob){notify('Нарезка уже идёт');return}
-  var url=$('url').value.trim(),file=$('sourceVideoFile').files[0],seconds=Number($('partSeconds').value),placement=$('placement').value,captions=$('subtitles').checked,state=$('jobState');
-  if(sourceMode==='youtube'&&!url){notify('Вставьте ссылку YouTube');return}
+  var url=$('url').value.trim(),file=$('sourceVideoFile').files[0],seconds=Number($('partSeconds').value),placement=$('placement').value,captions=$('subtitles').checked,cookieBrowser=$('cookieBrowser')?$('cookieBrowser').value:'',state=$('jobState');
+  if(sourceMode==='youtube'&&!url){notify('Вставьте ссылку');return}
   if(sourceMode==='file'&&!file){notify('Выберите видеофайл');return}
-  if(sourceMode==='youtube'){try{var u=new URL(url);if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(u.hostname))throw new Error()}catch(e){notify('Некорректная ссылка YouTube');return}}
+  if(sourceMode==='youtube'){try{var u=new URL(url);if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(u.hostname))throw new Error()}catch(e){notify('Некорректная ссылка');return}}
   if(file&&file.size>1024*1024*1024){notify('Файл больше 1 ГБ');return}
   if(!Number.isFinite(seconds)||seconds<5||seconds>3600){notify('Длительность от 5 до 3600 секунд');return}
   allProfiles().then(function(profiles){
-    console.log('profiles:',profiles.length);
     var profile=profiles.find(function(p){return p.id===selectedProfile});
-    if(!profile){notify('Сначала добавьте и выберите баннер в библиотеке');return Promise.reject()}
-    console.log('selected profile:',profile.name);
-    if(state)state.textContent=sourceMode==='file'?'Передаю файл…':'Отправляю задачу на сервер…';
+    if(!profile){notify('Добавьте и выберите баннер');return Promise.reject()}
+    if(state)state.textContent=sourceMode==='file'?'Передаю файл…':'Отправляю задачу…';
     if(sourceMode==='file'){
       var form=new FormData();form.append('video',file,file.name);form.append('banner',profile.blob,profile.name);form.append('options',JSON.stringify({seconds:seconds,placement:placement,captions:captions,aspect:$('aspect').value}));
       return new Promise(function(resolve,reject){
@@ -476,7 +482,7 @@ if(startCut)startCut.onclick=function(){
       return new Promise(function(resolve,reject){
         var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error('Не удалось прочитать баннер'))};r.readAsDataURL(profile.blob);
       }).then(function(dataUrl){
-        return fetch('/api/cut',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url,seconds:seconds,placement:placement,captions:captions,aspect:$('aspect').value,banner:dataUrl,bannerName:profile.name})}).then(function(res){return res.json().then(function(data){return {ok:res.ok,json:function(){return Promise.resolve(data)},status:res.status}})});
+        return fetch('/api/cut',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url,seconds:seconds,placement:placement,captions:captions,cookieBrowser:cookieBrowser,aspect:$('aspect').value,banner:dataUrl,bannerName:profile.name})}).then(function(res){return res.json().then(function(data){return {ok:res.ok,json:function(){return Promise.resolve(data)},status:res.status}})});
       });
     }
   }).then(function(res){
@@ -487,9 +493,10 @@ if(startCut)startCut.onclick=function(){
       currentJob=job;
       return storePut('jobHistory',job.history).then(function(){renderJobHistory();beginUI(job)});
     });
-  }).catch(function(e){if(state)state.textContent=e?e.message:'Ошибка';notify('Не удалось начать: '+(e?e.message:''))});
+  }).catch(function(e){if(state)state.textContent=e?e.message:'Ошибка';notify('Не удалось начать')});
 };
 
+// Редактор
 var edOverlay=$('editorOverlay'),edStage=$('edStage'),edTimeline=$('edTimeline'),edStats=$('edStats'),edActions=$('edActions'),edNote=$('edNote');
 var edClose=$('edClose');
 if(edClose)edClose.onclick=closeEditor;
@@ -519,13 +526,15 @@ function showPartsView(jobId){
     edStage.innerHTML='';
     if(!clips.length){edStage.innerHTML='<div class="ed-empty">Нет сохранённых частей.</div>';return}
     var grid=document.createElement('div');grid.className='ed-parts-grid';
-    for(var i=0;i<clips.length;i++){(function(c){
-      var p=document.createElement('div');p.className='ed-part';
-      var img=document.createElement('img');img.src=c.thumbnail||'';if(!c.thumbnail)img.style.display='none';
-      var info=document.createElement('div');info.className='ed-part-info';
-      info.innerHTML='<b>Часть '+c.index+'</b><span>'+c.start+' — '+c.end+'</span><div class="sec">'+c.seconds+' сек</div>';
-      p.append(img,info);p.onclick=function(){showClipView(c,jobId)};grid.append(p);
-    })(clips[i])}
+    for(var i=0;i<clips.length;i++){
+      (function(c){
+        var p=document.createElement('div');p.className='ed-part';
+        var img=document.createElement('img');img.src=c.thumbnail||'';if(!c.thumbnail)img.style.display='none';
+        var info=document.createElement('div');info.className='ed-part-info';
+        info.innerHTML='<b>Часть '+c.index+'</b><span>'+c.start+' — '+c.end+'</span>';
+        p.append(img,info);p.onclick=function(){showClipView(c,jobId)};grid.append(p);
+      })(clips[i]);
+    }
     edStage.append(grid);
   });
 }
@@ -534,7 +543,7 @@ function showClipView(clip,jobId){
   if(!edStage)return;
   edStage.innerHTML='';
   var v=document.createElement('video');v.controls=true;v.src=URL.createObjectURL(clip.blob);v.style.maxHeight='100%';edStage.append(v);
-  if(edStats)edStats.innerHTML=statRow('Файл',clip.source||'—')+statRow('Часть','#'+clip.index)+statRow('Интервал',clip.start+' — '+clip.end)+statRow('Длительность',clip.seconds+' сек')+statRow('Сохранено',new Date(clip.savedAt).toLocaleString());
+  if(edStats)edStats.innerHTML=statRow('Файл',clip.source||'—')+statRow('Часть','#'+clip.index)+statRow('Интервал',clip.start+' — '+clip.end)+statRow('Сохранено',new Date(clip.savedAt).toLocaleString());
   if(edActions){
     edActions.innerHTML='';
     var dl=document.createElement('button');dl.className='ed-go';dl.textContent='⬇ Скачать MP4';dl.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(clip.blob);a.download=clip.name;a.click()};
@@ -565,7 +574,7 @@ function openJobEditor(jobId){
     var t=$('edTitle');if(t)t.textContent='Редактор нарезки';
     var fn=$('edFilename');if(fn)fn.textContent=job.source||'Без названия';
     var done=job.clips?job.clips.length:0,total=job.total||done;
-    if(edStats)edStats.innerHTML=statRow('Статус',job.status==='done'?'✅ Готово':job.status==='working'?'🚀 Обработка':'⚠️ Прервано')+statRow('Готово',done+' из '+(total||'?'))+statRow('Длительность части',job.seconds+' сек')+statRow('Формат',job.aspect||'—')+statRow('Создано',new Date(job.createdAt).toLocaleString());
+    if(edStats)edStats.innerHTML=statRow('Статус',job.status==='done'?'✅ Готово':job.status==='working'?'🚀 Обработка':'⚠️ Прервано')+statRow('Готово',done+' из '+(total||'?'))+statRow('Длительность',job.seconds+' сек')+statRow('Формат',job.aspect||'—')+statRow('Создано',new Date(job.createdAt).toLocaleString());
     if(edActions){
       edActions.innerHTML='';
       var goParts=document.createElement('button');goParts.className='ed-go';goParts.textContent='▦ Перейти к частям';goParts.onclick=function(){showPartsView(jobId)};
@@ -595,63 +604,131 @@ function openJobEditor(jobId){
   });
 }
 
+// Мои видео
 function renderSavedClips(){
-  console.log('renderSavedClips called');
   storeAll('savedClips').then(function(items){
-    console.log('savedClips:',items.length,items);
     var root=$('libraryItems');if(!root)return;
     items.sort(function(a,b){return b.savedAt-a.savedAt});
     root.innerHTML='';
-    if(!items.length){root.innerHTML='<div class="empty-view">Нет сохранённых клипов — они появляются здесь автоматически во время нарезки.</div>';return}
-    for(var i=0;i<items.length;i++){(function(clip){
-      var card=document.createElement('article');card.className='view-card';
-      var thumb=document.createElement('div');thumb.className='view-card-thumb';
-      if(clip.thumbnail){var img=document.createElement('img');img.src=clip.thumbnail;thumb.append(img)}else thumb.textContent='🎬';
-      var main=document.createElement('div');main.className='view-card-main';
-      var title=document.createElement('b');title.textContent=clip.name;
-      var meta=document.createElement('small');meta.textContent=(clip.source||'Видео')+' · '+clip.start+' — '+clip.end+' · '+clip.seconds+' сек';
-      main.append(title,meta);
-      var actions=document.createElement('div');actions.className='view-actions';
-      var open=document.createElement('button');open.textContent='Открыть';open.onclick=function(e){e.stopPropagation();openClipEditor(clip)};
-      var del=document.createElement('button');del.textContent='Удалить';del.onclick=function(e){e.stopPropagation();storeDelete('savedClips',clip.id).then(renderSavedClips)};
-      actions.append(open,del);
-      card.append(thumb,main,actions);
-      card.onclick=function(){openClipEditor(clip)};
-      root.append(card);
-    })(items[i])}
-  }).catch(function(e){console.error('renderSavedClips error:',e)});
+    if(!items.length){root.innerHTML='<div class="empty-view">Нет сохранённых клипов.</div>';return}
+    for(var i=0;i<items.length;i++){
+      (function(clip){
+        var card=document.createElement('article');card.className='view-card';
+        var thumb=document.createElement('div');thumb.className='view-card-thumb';
+        if(clip.thumbnail){var img=document.createElement('img');img.src=clip.thumbnail;thumb.append(img)}else thumb.textContent='🎬';
+        var main=document.createElement('div');main.className='view-card-main';
+        var title=document.createElement('b');title.textContent=clip.name;
+        var meta=document.createElement('small');meta.textContent=(clip.source||'Видео')+' · '+clip.start+' — '+clip.end;
+        main.append(title,meta);
+        var actions=document.createElement('div');actions.className='view-actions';
+        var open=document.createElement('button');open.textContent='Открыть';open.onclick=function(e){e.stopPropagation();openClipEditor(clip)};
+        var del=document.createElement('button');del.textContent='Удалить';del.onclick=function(e){e.stopPropagation();storeDelete('savedClips',clip.id).then(renderSavedClips)};
+        actions.append(open,del);
+        card.append(thumb,main,actions);
+        card.onclick=function(){openClipEditor(clip)};
+        root.append(card);
+      })(items[i]);
+    }
+  });
 }
 
+// История
 function renderJobHistory(){
-  console.log('renderJobHistory called');
   storeAll('jobHistory').then(function(items){
-    console.log('jobHistory:',items.length,items);
     var root=$('historyItems');if(!root)return;
     items.sort(function(a,b){return b.createdAt-a.createdAt});
     root.innerHTML='';
-    if(!items.length){root.innerHTML='<div class="empty-view">История пуста — начните нарезку.</div>';return}
-    for(var i=0;i<items.length;i++){(function(job){
-      var card=document.createElement('article');card.className='view-card';
-      var main=document.createElement('div');main.className='view-card-main';
-      var title=document.createElement('b');title.textContent=job.source||'Без названия';
-      var pill=document.createElement('span');pill.className='job-status-pill '+(job.status==='done'?'done':job.status==='working'?'working':'error');
-      pill.textContent=job.status==='done'?'Готово':job.status==='working'?'Обработка '+(job.clips?job.clips.length:0)+'/'+(job.total||'?'):'Прервано';
-      title.append(pill);
-      var meta=document.createElement('small');meta.textContent=(job.sourceType==='youtube'?'YouTube':'Файл')+' · '+(job.clips?job.clips.length:0)+' частей · '+job.seconds+' сек/часть';
-      main.append(title,meta);
-      var actions=document.createElement('div');actions.className='view-actions';
-      var open=document.createElement('button');open.textContent='Редактор';open.onclick=function(e){e.stopPropagation();openJobEditor(job.id)};
-      actions.append(open);
-      card.append(main,actions);
-      card.onclick=function(){openJobEditor(job.id)};
-      root.append(card);
-    })(items[i])}
-  }).catch(function(e){console.error('renderJobHistory error:',e)});
+    if(!items.length){root.innerHTML='<div class="empty-view">История пуста.</div>';return}
+    for(var i=0;i<items.length;i++){
+      (function(job){
+        var card=document.createElement('article');card.className='view-card';
+        var main=document.createElement('div');main.className='view-card-main';
+        var title=document.createElement('b');title.textContent=job.source||'Без названия';
+        var pill=document.createElement('span');pill.className='job-status-pill '+(job.status==='done'?'done':job.status==='working'?'working':'error');
+        pill.textContent=job.status==='done'?'Готово':job.status==='working'?'Обработка '+(job.clips?job.clips.length:0)+'/'+(job.total||'?'):'Прервано';
+        title.append(pill);
+        var meta=document.createElement('small');meta.textContent=(job.sourceType==='youtube'?'YouTube':'Файл')+' · '+(job.clips?job.clips.length:0)+' частей · '+job.seconds+' сек';
+        main.append(title,meta);
+        var actions=document.createElement('div');actions.className='view-actions';
+        var open=document.createElement('button');open.textContent='Редактор';open.onclick=function(e){e.stopPropagation();openJobEditor(job.id)};
+        actions.append(open);
+        card.append(main,actions);
+        card.onclick=function(){openJobEditor(job.id)};
+        root.append(card);
+      })(items[i]);
+    }
+  });
 }
 
+// Планы
+function renderPlanForm(){
+  storeAll('savedClips').then(function(clips){
+    var select=$('planClip');if(!select)return;
+    select.innerHTML='';
+    clips.sort(function(a,b){return b.savedAt-a.savedAt});
+    for(var i=0;i<clips.length;i++){var o=document.createElement('option');o.value=clips[i].id;o.textContent=clips[i].name;select.append(o)}
+    if(!clips.length){var o=document.createElement('option');o.value='';o.textContent='Сначала сохраните клип';select.append(o)}
+  });
+  storeAll('publicationPlans').then(function(plans){
+    var root=$('planItems');if(!root)return;
+    plans.sort(function(a,b){return a.publishAt-b.publishAt});
+    root.innerHTML='';
+    if(!plans.length){root.innerHTML='<div class="empty-view">Нет планов.</div>';return}
+    for(var i=0;i<plans.length;i++){
+      (function(plan){
+        var card=document.createElement('article');card.className='view-card';
+        var main=document.createElement('div');main.className='view-card-main';
+        var title=document.createElement('b');title.textContent=plan.clipName;
+        var meta=document.createElement('small');meta.textContent=new Date(plan.publishAt).toLocaleString()+' · '+plan.caption;
+        main.append(title,meta);
+        var actions=document.createElement('div');actions.className='view-actions';
+        var del=document.createElement('button');del.textContent='Удалить';del.onclick=function(){storeDelete('publicationPlans',plan.id).then(renderPlanForm)};
+        actions.append(del);
+        card.append(main,actions);
+        root.append(card);
+      })(plans[i]);
+    }
+  });
+}
+
+var savePlan=$('savePlan');
+if(savePlan)savePlan.onclick=function(){
+  storeAll('savedClips').then(function(clips){
+    var clip=clips.find(function(c){return c.id===$('planClip').value});
+    if(!clip){notify('Сохраните клип');return}
+    var date=$('planAt').value;
+    var publishAt=new Date(date).getTime();
+    if(!Number.isFinite(publishAt)||publishAt<Date.now()){notify('Выберите дату в будущем');return}
+    var caption=$('planCaption').value.trim();
+    if(!caption){notify('Добавьте подпись');return}
+    return storePut('publicationPlans',{id:crypto.randomUUID(),clipId:clip.id,clipName:clip.name,publishAt:publishAt,privacy:$('planPrivacy').value,caption:caption,createdAt:Date.now(),status:'draft'});
+  }).then(function(){
+    var pc=$('planCaption');if(pc)pc.value='';
+    renderPlanForm();notify('План сохранён');
+  });
+};
+
+// TikTok
+function refreshTikTokStatus(){
+  fetch('/api/tiktok/status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    var uri=$('tiktokRedirectUri');if(uri)uri.textContent=d.redirectUri||'';
+    var label=$('tiktokConnectionState'),connect=$('connectTikTok'),disconnect=$('disconnectTikTok');
+    if(!d.configured){if(label)label.textContent='Нужны TikTok Client Key и Secret';if(connect)connect.disabled=true;if(disconnect)disconnect.style.display='none';return}
+    if(connect)connect.disabled=false;
+    if(d.connected){if(label)label.textContent='Подключён: '+(d.displayName||'TikTok');if(connect)connect.style.display='none';if(disconnect)disconnect.style.display='inline-block'}
+    else{if(label)label.textContent=d.error||'Не подключён';if(connect)connect.style.display='inline-block';if(disconnect)disconnect.style.display='none'}
+  }).catch(function(){var label=$('tiktokConnectionState');if(label)label.textContent='Не удалось проверить'});
+}
+var ct=$('connectTikTok');if(ct)ct.onclick=function(){location.href='/api/tiktok/connect'};
+var dt=$('disconnectTikTok');if(dt)dt.onclick=function(){if(!confirm('Отключить TikTok?'))return;fetch('/api/tiktok/disconnect',{method:'POST'}).then(function(r){if(r.ok){refreshTikTokStatus();notify('TikTok отключён')}})};
+var ttResult=new URLSearchParams(location.search).get('tiktok');
+if(ttResult){showAppView('publish');refreshTikTokStatus();if(ttResult==='connected')notify('TikTok подключён')}else refreshTikTokStatus();
+
+// Инициализация
 fetch('/api/health').then(function(r){return r.json()}).then(function(info){if(info.localCookies){var lco=$('localCookieOptions');if(lco)lco.style.display='flex'}}).catch(function(){});
 drawProfiles();
 
+// Восстановление
 window.addEventListener('load',function(){
   renderJobHistory();
   var raw=localStorage.getItem('kadr-active-job');if(!raw)return;
