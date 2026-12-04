@@ -281,17 +281,28 @@ async function executeJob(job, input) {
     const bannerHeightPct = Number(input.bannerHeightPct) || 20;
     const bannerX = Number(input.bannerX) || 21;
     const bannerY = Number(input.bannerY) || 4;
-    const bW = Math.round(width * (bannerWidthPct / 100));
-    const bH = Math.round(height * (bannerHeightPct / 100));
     
-    let placementY;
+    const aspect = input.aspect || 'original';
+    let outW = width, outH = height, base = '[0:v]';
+    if (aspect === '9:16') { outW = 1080; outH = 1920 } 
+    else if (aspect === '1:1') { outW = 1080; outH = 1080 } 
+    else if (aspect === '16:9') { outW = 1920; outH = 1080 } 
+    else if (aspect !== 'original') throw new Error('Неизвестный формат кадра.');
+    
+    // Пересчитываем проценты относительно целевого размера кадра
+    const bW = Math.round(outW * (bannerWidthPct / 100));
+    const bH = Math.round(outH * (bannerHeightPct / 100));
+    
+    let placementX, placementY;
     if (input.placement === 'manual') {
-      placementY = Math.round(height * (bannerY / 100));
+      // bannerX/bannerY — это проценты от целевого кадра (outW/outH)
+      placementX = Math.round(outW * (bannerX / 100));
+      placementY = Math.round(outH * (bannerY / 100));
     } else {
-      const margin = Math.round(height * 0.04);
+      placementX = '(W-w)/2';
+      const margin = Math.round(outH * 0.04);
       placementY = (input.placement === 'bottom' && !input.captions) ? `H-h-${margin}` : `${margin}`;
     }
-    const placementX = input.placement === 'manual' ? Math.round(width * (bannerX / 100)) : '(W-w)/2';
 
     let subtitleFiles = fs.readdirSync(jobDir).filter(n => /\.(vtt|srt|ass)$/i.test(n));
     if (input.captions && input.sourcePath && !subtitleFiles.length) {
@@ -303,13 +314,6 @@ async function executeJob(job, input) {
     }
     const subtitles = input.captions ? subtitleFiles.find(n => /\.ru(?:[-.]|$)/i.test(n)) || subtitleFiles.find(n => /\.en(?:[-.]|$)/i.test(n)) : null;
     if (input.captions && !subtitles) throw new Error('Для этого видео не найдены русские или английские субтитры. Выключите настройку или выберите видео с доступными дорожками.');
-    
-    const aspect = input.aspect || 'original';
-    let outW = width, outH = height, base = '[0:v]';
-    if (aspect === '9:16') { outW = 1080; outH = 1920 } 
-    else if (aspect === '1:1') { outW = 1080; outH = 1080 } 
-    else if (aspect === '16:9') { outW = 1920; outH = 1080 } 
-    else if (aspect !== 'original') throw new Error('Неизвестный формат кадра.');
     
     const filters = [];
     if (aspect !== 'original') {
