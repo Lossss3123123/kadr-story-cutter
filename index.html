@@ -40,9 +40,11 @@ document.querySelectorAll('.play').forEach(b=>b.onclick=()=>notify('Предпр
 document.querySelectorAll('.drop').forEach(box=>{box.ondragover=e=>{e.preventDefault();box.style.borderColor='#849b52'};box.ondragleave=()=>box.style.borderColor='';box.ondrop=e=>{e.preventDefault();box.style.borderColor='';const input=box.querySelector('input'),f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change'))}});
 </script>
 <script>
-// ===== УСТОЙЧИВОЕ ХРАНИЛИЩЕ: IndexedDB + резерв в памяти =====
+// ===== УСТОЙЧИВОЕ ХРАНИЛИЩЕ: IndexedDB → localStorage (base64) → память =====
+const LS_KEY='kadr-ls-backup-v1';
 const memStore={profiles:new Map(),savedClips:new Map(),jobHistory:new Map(),publicationPlans:new Map()};
 let idbBroken=false, idbWarned=false, bannerDB=null;
+
 function openBannerDB(){
   return new Promise((resolve,reject)=>{
     if(!('indexedDB' in window)) return reject(new Error('IndexedDB не поддерживается'));
@@ -55,28 +57,83 @@ function openBannerDB(){
     };
     req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();bannerDB=null;};db.onclose=()=>{bannerDB=null;};resolve(db);};
     req.onerror=()=>reject(req.error||new Error('IndexedDB недоступен'));
-    req.onblocked=()=>reject(new Error('IndexedDB заблокирован другой вкладкой сайта — закройте её и обновите страницу.'));
+    req.onblocked=()=>reject(new Error('IndexedDB заблокирован другой вкладкой — закройте её и обновите страницу.'));
     setTimeout(()=>reject(new Error('Таймаут открытия IndexedDB')),5000);
   });
 }
 function getDB(){ if(bannerDB) return Promise.resolve(bannerDB); return openBannerDB().then(db=>{bannerDB=db;return db;}); }
-function warnStorageOnce(){ if(idbWarned)return; idbWarned=true; notify('Хранилище браузера недоступно — клипы и баннеры будут жить только до закрытия вкладки.'); }
+function warnStorageOnce(){ if(idbWarned)return; idbWarned=true; notify('Хранилище браузера недоступно — клипы живут только до закрытия вкладки. Баннеры сохранены в localStorage.'); }
+
+// --- localStorage резерв (только для баннеров, т.к. лимит ~5 МБ) ---
+function lsLoad(){
+  try{
+    const raw=localStorage.getItem(LS_KEY); if(!raw) return [];
+    const parsed=JSON.parse(raw);
+    if(!Array.isArray(parsed)) return [];
+    return parsed.map(p=>{
+      let blob=p.blob;
+      if(blob && blob.__b64){
+        const bytes=atob(blob.__b64);
+        const arr=new Uint8Array(bytes.length);
+        for(let i=0;i<bytes.length;i++) arr[i]=bytes.charCodeAt(i);
+        blob=new Blob([arr],{type:blob.type});
+      }
+      return {...p,blob};
+    });
+  }catch{ return []; }
+}
+function lsSave(profiles){
+  try{
+    const serializable=profiles.map(p=>{
+      if(!p.blob) return p;
+      return new Promise(resolve=>{
+        const r=new FileReader();
+        r.onload=()=>resolve({...p,blob:{__b64:r.result.split(',')[1],type:p.blob.type}});
+        r.onerror=()=>resolve(p);
+        r.readAsDataURL(p.blob);
+      });
+    });
+    Promise.all(serializable).then(list=>{
+      try{ localStorage.setItem(LS_KEY,JSON.stringify(list)); }catch(e){ console.warn('localStorage переполнен',e); }
+    });
+  }catch{ console.warn('lsSave failed'); }
+}
+function lsRemove(id){
+  try{
+    const list=lsLoad().filter(p=>p.id!==id);
+    localStorage.setItem(LS_KEY,JSON.stringify(list));
+  }catch{}
+}
+function lsClear(){ try{ localStorage.removeItem(LS_KEY); }catch{} }
+
 async function storeAll(name){
-  if(idbBroken) return [...memStore[name].values()];
+  if(idbBroken){
+    if(name==='profiles') return lsLoad().length?lsLoad():[...memStore[name].values()];
+    return [...memStore[name].values()];
+  }
   try{ const db=await getDB(); return await new Promise((res,rej)=>{const q=db.transaction(name).objectStore(name).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}); }
-  catch(e){ idbBroken=true; warnStorageOnce(); return [...memStore[name].values()]; }
+  catch(e){ idbBroken=true; warnStorageOnce(); if(name==='profiles') return lsLoad().length?lsLoad():[...memStore[name].values()]; return [...memStore[name].values()]; }
 }
 async function storePut(name,value){
-  if(idbBroken){ memStore[name].set(value.id,value); return; }
+  if(idbBroken){
+    memStore[name].set(value.id,value);
+    if(name==='profiles') lsSave([...memStore[name].values()]);
+    return;
+  }
   try{ const db=await getDB(); await new Promise((res,rej)=>{const q=db.transaction(name,'readwrite').objectStore(name).put(value);q.onsuccess=()=>res();q.onerror=()=>rej(q.error);}); }
-  catch(e){ idbBroken=true; warnStorageOnce(); memStore[name].set(value.id,value); }
+  catch(e){ idbBroken=true; warnStorageOnce(); memStore[name].set(value.id,value); if(name==='profiles') lsSave([...memStore[name].values()]); }
 }
 async function storeDelete(name,id){
-  if(idbBroken){ memStore[name].delete(id); return; }
+  if(idbBroken){
+    memStore[name].delete(id);
+    if(name==='profiles') lsRemove(id);
+    return;
+  }
   try{ const db=await getDB(); await new Promise((res,rej)=>{const q=db.transaction(name,'readwrite').objectStore(name).delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error);}); }
-  catch(e){ idbBroken=true; warnStorageOnce(); memStore[name].delete(id); }
+  catch(e){ idbBroken=true; warnStorageOnce(); memStore[name].delete(id); if(name==='profiles') lsRemove(id); }
 }
 let selectedProfile=localStorage.getItem('kadr-selected-banner')||null;
+
 async function renderSavedClips(){
   const root=document.getElementById('libraryItems'),items=(await storeAll('savedClips')).sort((a,b)=>b.savedAt-a.savedAt);
   root.innerHTML='';
@@ -107,7 +164,14 @@ async function profileDelete(id){return storeDelete('profiles',id)}
 function blobUrl(blob){return URL.createObjectURL(blob)}
 async function drawProfiles(){const list=document.getElementById('bannerList'),profiles=await allProfiles();list.innerHTML='';document.getElementById('profileCount').textContent=`${profiles.length} сохранено`;if(!profiles.length){list.innerHTML='<div class="small">Пока пусто — загрузите изображение баннера выше.</div>';selectedProfile=null;localStorage.removeItem('kadr-selected-banner');document.getElementById('selectedBannerLabel').textContent='Выберите профиль в библиотеке ниже';document.getElementById('selectedBannerPreview').style.display='none';return}if(!profiles.some(p=>p.id===selectedProfile))selectedProfile=profiles[0].id;for(const p of profiles){const card=document.createElement('div');card.className='banner-item'+(p.id===selectedProfile?' selected':'');card.onclick=()=>selectProfile(p.id);const img=(p.type||p.blob.type||'').startsWith('video/')?document.createElement('video'):document.createElement('img');img.src=blobUrl(p.blob);img.alt='';if(img.tagName==='VIDEO'){img.muted=true;img.loop=true;img.autoplay=true;img.playsInline=true;}const name=document.createElement('span');name.className='bn-name';name.textContent=p.name;const pick=document.createElement('button');pick.className='pick';pick.textContent=p.id===selectedProfile?'Выбран':'Выбрать';pick.onclick=e=>{e.stopPropagation();selectProfile(p.id)};const rename=document.createElement('button');rename.textContent='Переименовать';rename.onclick=async e=>{e.stopPropagation();const n=prompt('Название профиля баннера',p.name);if(n&&n.trim()){p.name=n.trim().slice(0,50);await profilePut(p);drawProfiles()}};const del=document.createElement('button');del.textContent='Удалить';del.onclick=async e=>{e.stopPropagation();await profileDelete(p.id);if(selectedProfile===p.id)selectedProfile=null;drawProfiles()};card.append(img,name,pick,rename,del);list.append(card)}try{localStorage.setItem('kadr-selected-banner',selectedProfile);}catch{}const chosen=profiles.find(p=>p.id===selectedProfile);document.getElementById('selectedBannerLabel').textContent=chosen?.name||'Баннер выбран';let prev=document.getElementById('selectedBannerPreview');if(chosen){const isVideo=(chosen.type||chosen.blob.type||'').startsWith('video/');if((prev.tagName==='VIDEO')!==isVideo){const next=document.createElement(isVideo?'video':'img');next.id='selectedBannerPreview';next.style.cssText=prev.style.cssText;next.alt='Выбранный баннер';prev.replaceWith(next);prev=next}prev.src=blobUrl(chosen.blob);if(isVideo){prev.muted=true;prev.loop=true;prev.autoplay=true;prev.playsInline=true}prev.style.display='block'}}
 async function selectProfile(id){selectedProfile=id;try{localStorage.setItem('kadr-selected-banner',id);}catch{}await drawProfiles()}
-document.getElementById('bannerFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){notify('Баннер должен быть меньше 50 МБ');e.target.value='';return}if(!['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)){notify('Поддерживаются PNG, JPG, WebP, GIF, MP4, WebM и MOV');return}let name=prompt('Название профиля баннера',f.name.replace(/\.[^.]+$/,''));if(name===null){e.target.value='';return}name=name.trim()||f.name;const id=crypto.randomUUID();await profilePut({id,name:name.slice(0,50),blob:f,type:f.type,createdAt:Date.now()});selectedProfile=id;try{localStorage.setItem('kadr-selected-banner',id);}catch{}await drawProfiles();notify(idbBroken?'Баннер добавлен (только на эту сессию)':'Баннер сохранён в профилях');e.target.value=''};
+document.getElementById('bannerFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){notify('Баннер должен быть меньше 50 МБ');e.target.value='';return}if(!['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)){notify('Поддерживаются PNG, JPG, WebP, GIF, MP4, WebM и MOV');return}let name=prompt('Название профиля баннера',f.name.replace(/\.[^.]+$/,''));if(name===null){e.target.value='';return}name=name.trim()||f.name;const id=crypto.randomUUID();await profilePut({id,name:name.slice(0,50),blob:f,type:f.type,createdAt:Date.now()});selectedProfile=id;try{localStorage.setItem('kadr-selected-banner',id);}catch{}await drawProfiles();
+  const sizeMB=(f.size/1024/1024).toFixed(1);
+  if(idbBroken){
+    notify(sizeMB>4?`Баннер добавлен (${sizeMB} МБ). Сохранён в памяти на эту сессию (localStorage не вмещает файлы >4 МБ).`:`Баннер добавлен (${sizeMB} МБ). Сохранён в localStorage — переживёт закрытие вкладки.`);
+  }else{
+    notify(`Баннер сохранён в профилях (${sizeMB} МБ).`);
+  }
+  e.target.value=''};
 fetch('/api/health').then(r=>r.json()).then(info=>{if(info.localCookies){document.getElementById('localCookieOptions').style.display='flex';document.getElementById('processingNote').textContent='Локальный режим: выбранный браузер используется только для чтения cookies на этом компьютере. Cookies не отправляются на Render. Если YouTube ограничивает загрузку, обновите страницу YouTube в выбранном браузере и повторите попытку.'}}).catch(()=>{});
 drawProfiles().catch(()=>{document.getElementById('jobState').textContent='Хранилище баннеров недоступно в этом браузере.'});
 document.getElementById('analyze').onclick=()=>{const input=document.getElementById('url'),raw=input.value.trim();if(!raw){notify('Вставьте ссылку на YouTube');input.focus();return}try{const u=new URL(raw);if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(u.hostname))throw new Error()}catch{notify('Вставьте корректную ссылку на YouTube');input.focus();return}runCut();};
