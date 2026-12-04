@@ -46,7 +46,7 @@ function readBody(req) {
     let raw = '';
     req.on('data', chunk => {
       raw += chunk;
-      if (raw.length > 15 * 1024 * 1024) { reject(new Error('Слишком большой запрос')); req.destroy(); }
+      if (raw.length > 70 * 1024 * 1024) { reject(new Error('Слишком большой запрос')); req.destroy(); }
     });
     req.on('end', () => { try { resolve(JSON.parse(raw)); } catch { reject(new Error('Некорректные данные запроса')); } });
     req.on('error', reject);
@@ -71,7 +71,7 @@ function receiveUpload(req, dir) {
         fs.writeSync(current.fd, data);
       } else {
         current.chunks.push(data); current.size += data.length;
-        if (current.size > (current.name === 'banner' ? 8 * 1024 * 1024 : 100 * 1024)) throw new Error('Слишком большой файл баннера или настройки.');
+        if (current.size > (current.name === 'banner' ? 50 * 1024 * 1024 : 100 * 1024)) throw new Error('Слишком большой файл баннера или настройки.');
       }
     };
     const finishPart = () => {
@@ -128,7 +128,7 @@ function receiveUpload(req, dir) {
     req.on('data', chunk => {
       if (settled) return;
       total += chunk.length;
-      if (total > MAX_VIDEO_UPLOAD + 9 * 1024 * 1024) return fail(new Error('Файл больше 1 ГБ. Уменьшите видео и попробуйте снова.'));
+      if (total > MAX_VIDEO_UPLOAD + 51 * 1024 * 1024) return fail(new Error('Файл больше 1 ГБ. Уменьшите видео и попробуйте снова.'));
       buffer = Buffer.concat([buffer, chunk]); pump(false);
     });
     req.on('end', () => {
@@ -173,12 +173,13 @@ async function processVideo(req, res) {
     if (cookieBrowser && !ALLOW_BROWSER_COOKIES) throw new Error('Cookies браузера доступны только в локальном приложении. Откройте сайт через start.bat на своём компьютере.');
     const captions = body.captions === true;
     if (!Number.isFinite(seconds) || seconds < 5 || seconds > 3600) throw new Error('Длительность части должна быть от 5 до 3600 секунд.');
-    const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.banner || ''));
+    const match = /^data:(image\/(?:png|jpeg|webp|gif)|video\/(?:mp4|webm|quicktime));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.banner || ''));
     if (!match) throw new Error('Не удалось прочитать файл выбранного баннера.');
     const image = Buffer.from(match[2], 'base64');
-    if (!image.length || image.length > 8 * 1024 * 1024) throw new Error('Баннер должен быть меньше 8 МБ.');
+    if (!image.length || image.length > 50 * 1024 * 1024) throw new Error('Баннер должен быть меньше 50 МБ.');
 
-    startJob(res, { url, seconds, placement: body.placement, captions, cookieBrowser, image, imageExt: match[1] === 'jpeg' ? 'jpg' : match[1] });
+    const mime=match[1], imageExt=({ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov' })[mime];
+    startJob(res, { url, seconds, placement: body.placement, captions, cookieBrowser, aspect: body.aspect, image, imageExt, bannerAnimated: mime==='image/gif'||mime.startsWith('video/') });
   } catch (e) {
     send(res, 400, { error: String(e.message || 'Ошибка обработки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
   }
@@ -204,11 +205,11 @@ async function processUploadedVideo(req, res) {
     if (downloadGate.active) throw new Error('Уже обрабатывается другое видео. Дождитесь его завершения и попробуйте снова.');
     const seconds = Number(options.seconds), captions = options.captions === true;
     if (!Number.isFinite(seconds) || seconds < 5 || seconds > 3600) throw new Error('Длительность части должна быть от 5 до 3600 секунд.');
-    const ext = ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' })[banner.type];
-    if (!ext) throw new Error('Баннер должен быть в формате PNG, JPG или WebP.');
-    if (banner.data.length > 8 * 1024 * 1024) throw new Error('Баннер должен быть меньше 8 МБ.');
+    const ext = ({ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov' })[banner.type];
+    if (!ext) throw new Error('Поддерживаются баннеры PNG, JPG, WebP, GIF, MP4, WebM и MOV.');
+    if (banner.data.length > 50 * 1024 * 1024) throw new Error('Баннер должен быть меньше 50 МБ.');
     const bannerPath = path.join(jobDir, `banner.${ext}`); fs.writeFileSync(bannerPath, banner.data);
-    startJob(res, { sourcePath: videoPath, bannerPath, seconds, placement: options.placement, captions });
+    startJob(res, { sourcePath: videoPath, bannerPath, seconds, placement: options.placement, captions, aspect: options.aspect, bannerAnimated: banner.type==='image/gif'||banner.type.startsWith('video/') });
   } catch (error) {
     fs.rm(jobDir, { recursive: true, force: true }, () => {});
     send(res, 400, { error: String(error.message || 'Ошибка загрузки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
@@ -268,20 +269,21 @@ async function executeJob(job, input) {
     }
     const subtitles = input.captions ? subtitleFiles.find(n => /\.ru(?:[-.]|$)/i.test(n)) || subtitleFiles.find(n => /\.en(?:[-.]|$)/i.test(n)) : null;
     if (input.captions && !subtitles) throw new Error('Для этого видео не найдены русские или английские субтитры. Выключите настройку или выберите видео с доступными дорожками.');
-    const overlayFilter = `[1:v]scale=w=${Math.round(width * 0.58)}:h=${Math.round(height * 0.20)}:force_original_aspect_ratio=decrease[logo];[0:v][logo]overlay=x=(W-w)/2:y=${placement}:shortest=1[v]`;
-    const filter = subtitles ? `${overlayFilter};[v]subtitles=filename='${subtitles}':force_style='FontName=DejaVu Sans,FontSize=22,Outline=2,Shadow=1,MarginV=42'[outv]` : overlayFilter;
-    const outputLabel = subtitles ? '[outv]' : '[v]';
-    for (let i = 0; i < count; i++) {
-      const start = i * input.seconds;
-      const length = Math.min(input.seconds, duration - start);
-      const file = `clip-${String(i + 1).padStart(3, '0')}.mp4`;
-      update(`Нарезаю часть ${i + 1} из ${count}…`, 48 + (i / count) * 51);
-      let ffmpegText='';
-      await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostats', '-progress', 'pipe:1', '-y', '-i', source, '-loop', '1', '-framerate', '30', '-i', bannerPath, '-ss', String(start), '-t', String(length), '-filter_complex', filter, '-map', outputLabel, '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', file], jobDir, chunk => {
-        ffmpegText=(ffmpegText+chunk).slice(-4000);const m=[...ffmpegText.matchAll(/out_time_us=(\d+)/g)].at(-1);if(m){const clipRatio=Math.min(1,Number(m[1])/1e6/length);update(`Нарезаю часть ${i + 1} из ${count}…`,48+((i+clipRatio)/count)*51)}
-      });
-      job.clips.push({ index: i + 1, start: formatTime(start), end: formatTime(start + length), url: `/jobs/${job.id}/${file}` });
-    }
+    const aspect=input.aspect||'original';
+    let outW=width,outH=height,base='[0:v]';
+    if(aspect==='9:16'){outW=1080;outH=1920}else if(aspect==='1:1'){outW=1080;outH=1080}else if(aspect==='16:9'){outW=1920;outH=1080}else if(aspect!=='original')throw new Error('Неизвестный формат кадра.');
+    const filters=[];
+    if(aspect!=='original'){filters.push('[0:v]scale='+outW+':'+outH+':force_original_aspect_ratio=decrease,pad='+outW+':'+outH+':(ow-iw)/2:(oh-ih)/2:color=black,setsar=1[base]');base='[base]'}
+    filters.push('[1:v]fps=30,scale=w='+Math.round(outW*.58)+':h='+Math.round(outH*.20)+':force_original_aspect_ratio=decrease[logo]');
+    filters.push(base+'[logo]overlay=x=(W-w)/2:y='+placement+'[v]');
+    if(subtitles)filters.push("[v]subtitles=filename='"+subtitles+"':force_style='FontName=DejaVu Sans,FontSize=22,Outline=2,Shadow=1,MarginV=42'[outv]");
+    const filter=filters.join(';'),outputLabel=subtitles?'[outv]':'[v]';
+    update('Подготавливаю '+count+' частей · кодирование одним проходом…',48);
+    const bannerArgs=input.bannerAnimated?['-stream_loop','-1','-i',bannerPath]:['-loop','1','-framerate','30','-i',bannerPath];
+    const args=['-hide_banner','-loglevel','error','-nostats','-progress','pipe:1','-y','-i',source,...bannerArgs,'-filter_complex',filter,'-map',outputLabel,'-map','0:a?','-c:v','libx264','-preset','ultrafast','-crf','24','-threads','0','-force_key_frames','expr:gte(t,n_forced*'+input.seconds+')','-c:a','aac','-b:a','128k','-f','segment','-segment_time',String(input.seconds),'-reset_timestamps','1','-segment_format','mp4',path.join(jobDir,'clip-%03d.mp4')];
+    let ffmpegText='';
+    await run('ffmpeg',args,jobDir,chunk=>{ffmpegText=(ffmpegText+chunk).slice(-4000);const m=[...ffmpegText.matchAll(/out_time_us=(\d+)/g)].at(-1);if(m){const pct=Math.min(99,Number(m[1])/1e6/duration*51);update('Кодирую видео одним проходом… '+Math.floor(Number(m[1])/1e6)+' / '+Math.ceil(duration)+' сек',48+pct)}});
+    for(let i=0;i<count;i++){const start=i*input.seconds,length=Math.min(input.seconds,duration-start),file='clip-'+String(i+1).padStart(3,'0')+'.mp4';if(!fs.existsSync(path.join(jobDir,file)))throw new Error('FFmpeg не создал часть '+(i+1)+'.');job.clips.push({index:i+1,start:formatTime(start),end:formatTime(start+length),url:'/jobs/'+job.id+'/'+file})}
     job.duration=duration;job.status='done';job.message=`Готово: ${count} частей.`;job.progress=100;
   } catch (e) {
     job.status='error';job.error=String(e.message || 'Ошибка обработки').replace(/[\r\n]+/g, ' ').slice(0,1500);job.message='Обработка остановилась с ошибкой.';
