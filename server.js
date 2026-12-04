@@ -11,6 +11,7 @@ const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '0.0.0.0';
 const ALLOW_BROWSER_COOKIES = process.env.ALLOW_BROWSER_COOKIES === '1' && HOST === '127.0.0.1';
 const activeJobs = new Map();
+const downloadGate = { active: false, cloudBlockedUntil: 0 };
 fs.mkdirSync(JOBS, { recursive: true });
 
 function findExe(name) {
@@ -68,6 +69,11 @@ async function processVideo(req, res) {
     if (missing.length) throw new Error(`Не найдены программы: ${missing.join(', ')}. Закройте сервер и запустите start.bat — он предложит установить недостающее через WinGet.`);
     const body = await readBody(req);
     const url = validateYoutube(String(body.url || ''));
+    if (downloadGate.active) throw new Error('Уже обрабатывается другое видео. Дождитесь его завершения и попробуйте снова.');
+    if (!ALLOW_BROWSER_COOKIES && Date.now() < downloadGate.cloudBlockedUntil) {
+      const minutes = Math.max(1, Math.ceil((downloadGate.cloudBlockedUntil - Date.now()) / 60000));
+      throw new Error(`YouTube временно ограничил IP Render. Подождите около ${minutes} мин. или запустите локальную версию через start.bat.`);
+    }
     const seconds = Number(body.seconds);
     const cookieBrowser = String(body.cookieBrowser || '');
     if (cookieBrowser && !['chrome', 'firefox', 'edge'].includes(cookieBrowser)) throw new Error('Выберите Firefox, Chrome или Edge для локальных cookies.');
@@ -81,9 +87,10 @@ async function processVideo(req, res) {
 
     const id = randomUUID();
     const job = { id, status: 'working', message: 'Задание создано…', progress: 1, clips: [] };
+    downloadGate.active = true;
     activeJobs.set(id, job);
     send(res, 202, { jobId: id });
-    void executeJob(job, { url, seconds, placement: body.placement, captions, cookieBrowser, image, imageExt: match[1] === 'jpeg' ? 'jpg' : match[1] });
+    void executeJob(job, { url, seconds, placement: body.placement, captions, cookieBrowser, image, imageExt: match[1] === 'jpeg' ? 'jpg' : match[1] }).finally(() => { downloadGate.active = false; });
   } catch (e) {
     send(res, 400, { error: String(e.message || 'Ошибка обработки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
   }
@@ -110,7 +117,8 @@ async function executeJob(job, input) {
     } catch (e) {
       const details = String(e.message || '');
       if (/HTTP Error 429|Too Many Requests|Sign in to confirm|not a bot/i.test(details)) {
-        if (input.cookieBrowser) throw new Error('YouTube продолжает ограничивать загрузку (HTTP 429). В локальном режиме обновите YouTube в выбранном браузере и попробуйте позже.');
+        if (input.cookieBrowser) throw new Error('YouTube продолжает ограничивать загрузку (HTTP 429). В локальном режиме откройте YouTube в выбранном браузере и попробуйте позже.');
+        downloadGate.cloudBlockedUntil = Date.now() + 5 * 60 * 1000;
         throw new Error('YouTube временно ограничил загрузку с IP-адреса облачного сервера (HTTP 429, проверка «не бот»). Подождите и попробуйте позже. Для доступа через cookies запустите локальную версию через start.bat — cookies не отправляются на Render.');
       }
       throw e;
