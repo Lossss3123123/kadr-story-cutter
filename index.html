@@ -93,7 +93,6 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;transition:transfo
 .check-option{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 11px;border:1px solid #30303d;border-radius:12px;background:#0c0c11;color:#e5e9e6;font-size:12px}
 .check-option input{width:17px;height:17px;accent-color:var(--gold)}
 .check-option small{color:#89918d;font-size:10px}
-.local-cookies{min-width:180px}
 .local-note{font-size:11px;line-height:1.6;color:#858c89;margin-top:13px}
 .job-progress{height:10px;background:#1c1c26;border-radius:8px;margin:14px 0 6px;overflow:hidden;display:none}
 .job-progress i{display:block;background:linear-gradient(90deg,#f7d987,#d4a437,#f3d27a);background-size:200% 100%;animation:shimmer 1.6s linear infinite;height:100%;width:0;transition:width .3s;border-radius:8px}
@@ -241,7 +240,7 @@ safe(function(){
   var plays=document.querySelectorAll('.play');for(var i=0;i<plays.length;i++)plays[i].onclick=function(){notify('Откройте клип в «Мои видео»')};
 });
 
-var bannerDB=new Promise(function(resolve,reject){var q=indexedDB.open('kadr-banner-profiles',3);q.onupgradeneeded=function(){var db=q.result;if(!db.objectStoreNames.contains('profiles'))db.createObjectStore('profiles',{keyPath:'id'});if(!db.objectStoreNames.contains('savedClips'))db.createObjectStore('savedClips',{keyPath:'id'});if(!db.objectStoreNames.contains('jobHistory'))db.createObjectStore('jobHistory',{keyPath:'id'})};q.onsuccess=function(){resolve(q.result)};q.onerror=function(){reject(q.error)}});
+var bannerDB=new Promise(function(resolve,reject){var q=indexedDB.open('kadr-banner-profiles',3);q.onupgradeneeded=function(){var db=q.result;if(!db.objectStoreNames.contains('profiles'))db.createObjectStore('profiles',{keyPath:'id'});if(!db.objectStoreNames.contains('savedClips'))db.createObjectStore('savedClips',{keyPath:'id'});if(!db.objectStoreNames.contains('jobHistory'))db.createObjectStore('jobHistory',{keyPath:'id'})};q.onsuccess=function(){console.log('IndexedDB opened');resolve(q.result)};q.onerror=function(){console.error('IndexedDB error:',q.error);reject(q.error)}});
 var selectedProfile=localStorage.getItem('kadr-selected-banner')||null;
 
 function storeAll(name){return new Promise(function(res,rej){bannerDB.then(function(db){var q=db.transaction(name).objectStore(name).getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){rej(q.error)}})})}
@@ -254,11 +253,13 @@ function profileDelete(id){return storeDelete('profiles',id)}
 function blobUrl(blob){return URL.createObjectURL(blob)}
 
 function drawProfiles(){
+  console.log('drawProfiles called');
   allProfiles().then(function(profiles){
+    console.log('profiles loaded:',profiles.length);
     var list=$('bannerList');if(!list)return;
     list.innerHTML='';
     var pc=$('profileCount');if(pc)pc.textContent=profiles.length+' сохранено';
-    if(!profiles.length){list.innerHTML='<div class="small">Пока пусто.</div>';selectedProfile=null;localStorage.removeItem('kadr-selected-banner');var lbl=$('selectedBannerLabel');if(lbl)lbl.textContent='Выберите профиль';var prev=$('selectedBannerPreview');if(prev)prev.style.display='none';return}
+    if(!profiles.length){list.innerHTML='<div class="small">Пока пусто — загрузите изображение баннера выше.</div>';selectedProfile=null;localStorage.removeItem('kadr-selected-banner');var lbl=$('selectedBannerLabel');if(lbl)lbl.textContent='Выберите профиль в библиотеке ниже';var prev=$('selectedBannerPreview');if(prev)prev.style.display='none';return}
     if(!profiles.some(function(p){return p.id===selectedProfile}))selectedProfile=profiles[0].id;
     for(var i=0;i<profiles.length;i++){(function(p){
       var card=document.createElement('div');card.className='banner-item'+(p.id===selectedProfile?' selected':'');
@@ -280,22 +281,26 @@ function drawProfiles(){
     var lbl=$('selectedBannerLabel');if(lbl)lbl.textContent=chosen?chosen.name:'Баннер выбран';
     var prev=$('selectedBannerPreview');
     if(chosen&&prev){var isVideo=(chosen.type||'').startsWith('video/');if((prev.tagName==='VIDEO')!==isVideo){var next=document.createElement(isVideo?'video':'img');next.id='selectedBannerPreview';next.style.cssText=prev.style.cssText;prev.replaceWith(next);prev=next}prev.src=blobUrl(chosen.blob);if(isVideo){prev.muted=true;prev.loop=true;prev.autoplay=true;prev.playsInline=true}prev.style.display='block'}
-  }).catch(function(e){console.error(e)})
+  }).catch(function(e){console.error('drawProfiles error:',e)})
 }
 
 function selectProfile(id){selectedProfile=id;localStorage.setItem('kadr-selected-banner',id);drawProfiles()}
 
 var bannerFile=$('bannerFile');
 if(bannerFile)bannerFile.onchange=function(e){
-  var f=e.target.files[0];if(!f)return;
+  console.log('bannerFile changed');
+  var f=e.target.files[0];if(!f){console.log('no file');return}
+  console.log('file:',f.name,f.type,f.size);
   if(f.size>50*1024*1024){notify('Баннер должен быть меньше 50 МБ');e.target.value='';return}
-  if(!['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)){notify('Неподдерживаемый формат');e.target.value='';return}
+  if(!['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)){notify('Неподдерживаемый формат: '+f.type);e.target.value='';return}
   var name=prompt('Название профиля баннера',f.name.replace(/\.[^.]+$/,''));if(name===null){e.target.value='';return}
   name=name.trim()||f.name;
   var id=crypto.randomUUID();
+  console.log('saving profile:',id,name);
   profilePut({id:id,name:name.slice(0,50),blob:f,type:f.type,createdAt:Date.now()}).then(function(){
+    console.log('profile saved');
     selectedProfile=id;localStorage.setItem('kadr-selected-banner',id);drawProfiles();notify('Баннер сохранён');e.target.value='';
-  }).catch(function(err){notify('Не удалось сохранить');e.target.value=''})};
+  }).catch(function(err){console.error('save error:',err);notify('Не удалось сохранить: '+err.message);e.target.value=''})};
 
 var sourceMode='youtube';
 function setSourceMode(mode){
@@ -430,6 +435,7 @@ function makeJob(meta){return {jobId:meta.jobId,source:meta.source,sourceType:me
 
 var startCut=$('startCut');
 if(startCut)startCut.onclick=function(){
+  console.log('startCut clicked');
   if(currentJob){notify('Нарезка уже идёт');return}
   var url=$('url').value.trim(),file=$('sourceVideoFile').files[0],seconds=Number($('partSeconds').value),placement=$('placement').value,captions=$('subtitles').checked,state=$('jobState');
   if(sourceMode==='youtube'&&!url){notify('Вставьте ссылку YouTube');return}
@@ -438,8 +444,10 @@ if(startCut)startCut.onclick=function(){
   if(file&&file.size>1024*1024*1024){notify('Файл больше 1 ГБ');return}
   if(!Number.isFinite(seconds)||seconds<5||seconds>3600){notify('Длительность от 5 до 3600 секунд');return}
   allProfiles().then(function(profiles){
+    console.log('profiles:',profiles.length);
     var profile=profiles.find(function(p){return p.id===selectedProfile});
-    if(!profile){notify('Добавьте и выберите баннер');return Promise.reject()}
+    if(!profile){notify('Сначала добавьте и выберите баннер в библиотеке');return Promise.reject()}
+    console.log('selected profile:',profile.name);
     if(state)state.textContent=sourceMode==='file'?'Передаю файл…':'Отправляю задачу на сервер…';
     if(sourceMode==='file'){
       var form=new FormData();form.append('video',file,file.name);form.append('banner',profile.blob,profile.name);form.append('options',JSON.stringify({seconds:seconds,placement:placement,captions:captions,aspect:$('aspect').value}));
@@ -465,7 +473,7 @@ if(startCut)startCut.onclick=function(){
       currentJob=job;
       return storePut('jobHistory',job.history).then(function(){renderJobHistory();beginUI(job)});
     });
-  }).catch(function(e){if(state)state.textContent=e?e.message:'Ошибка';notify('Не удалось начать')});
+  }).catch(function(e){if(state)state.textContent=e?e.message:'Ошибка';notify('Не удалось начать: '+(e?e.message:''))});
 };
 
 var edOverlay=$('editorOverlay'),edStage=$('edStage'),edTimeline=$('edTimeline'),edStats=$('edStats'),edActions=$('edActions'),edNote=$('edNote');
