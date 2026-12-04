@@ -9,6 +9,7 @@ const ROOT = __dirname;
 const JOBS = path.join(ROOT, '.runtime');
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '0.0.0.0';
+const ALLOW_BROWSER_COOKIES = process.env.ALLOW_BROWSER_COOKIES === '1' && HOST === '127.0.0.1';
 const activeJobs = new Map();
 fs.mkdirSync(JOBS, { recursive: true });
 
@@ -68,6 +69,10 @@ async function processVideo(req, res) {
     const body = await readBody(req);
     const url = validateYoutube(String(body.url || ''));
     const seconds = Number(body.seconds);
+    const cookieBrowser = String(body.cookieBrowser || '');
+    if (cookieBrowser && !['chrome', 'firefox', 'edge'].includes(cookieBrowser)) throw new Error('Выберите Firefox, Chrome или Edge для локальных cookies.');
+    if (cookieBrowser && !ALLOW_BROWSER_COOKIES) throw new Error('Cookies браузера доступны только в локальном приложении. Откройте сайт через start.bat на своём компьютере.');
+    const captions = body.captions === true;
     if (!Number.isFinite(seconds) || seconds < 5 || seconds > 3600) throw new Error('Длительность части должна быть от 5 до 3600 секунд.');
     const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.banner || ''));
     if (!match) throw new Error('Не удалось прочитать файл выбранного баннера.');
@@ -78,7 +83,7 @@ async function processVideo(req, res) {
     const job = { id, status: 'working', message: 'Задание создано…', progress: 1, clips: [] };
     activeJobs.set(id, job);
     send(res, 202, { jobId: id });
-    void executeJob(job, { url, seconds, placement: body.placement, image, imageExt: match[1] === 'jpeg' ? 'jpg' : match[1] });
+    void executeJob(job, { url, seconds, placement: body.placement, captions, cookieBrowser, image, imageExt: match[1] === 'jpeg' ? 'jpg' : match[1] });
   } catch (e) {
     send(res, 400, { error: String(e.message || 'Ошибка обработки').replace(/[\r\n]+/g, ' ').slice(0, 1500) });
   }
@@ -94,10 +99,23 @@ async function executeJob(job, input) {
     const template = path.join(jobDir, 'source.%(ext)s');
     update('Скачиваю видео с YouTube…', 2);
     let downloadText='';
-    await run('yt-dlp', ['--newline','--no-playlist', '--progress-template', 'download:__KADR_DL__%(progress._percent_str)s', '--format', 'bestvideo*+bestaudio/best', '--merge-output-format', 'mp4', '--output', template, '--', input.url], jobDir, chunk => {
+    const downloadArgs = ['--js-runtimes', 'node', '--newline', '--no-playlist', '--sleep-requests', '1', '--sleep-interval', '1', '--max-sleep-interval', '3'];
+    if (input.cookieBrowser) downloadArgs.push('--cookies-from-browser', input.cookieBrowser);
+    if (input.captions) downloadArgs.push('--write-subs', '--write-auto-subs', '--sub-langs', 'ru.*,en.*', '--sub-format', 'vtt/best');
+    downloadArgs.push('--progress-template', 'download:__KADR_DL__%(progress._percent_str)s', '--format', 'bestvideo*+bestaudio/best', '--merge-output-format', 'mp4', '--output', template, '--', input.url);
+    try {
+    await run('yt-dlp', downloadArgs, jobDir, chunk => {
       downloadText=(downloadText+chunk).slice(-4000);const m=[...downloadText.matchAll(/__KADR_DL__\s*([\d.]+)%/g)].at(-1);if(m)update(`Скачиваю видео с YouTube… ${m[1]}%`,2+Number(m[1])*.43);
     });
-    const source = fs.readdirSync(jobDir).map(n => path.join(jobDir, n)).find(p => /^source\./.test(path.basename(p)) && p !== bannerPath);
+    } catch (e) {
+      const details = String(e.message || '');
+      if (/HTTP Error 429|Too Many Requests|Sign in to confirm|not a bot/i.test(details)) {
+        if (input.cookieBrowser) throw new Error('YouTube продолжает ограничивать загрузку (HTTP 429). В локальном режиме обновите YouTube в выбранном браузере и попробуйте позже.');
+        throw new Error('YouTube временно ограничил загрузку с IP-адреса облачного сервера (HTTP 429, проверка «не бот»). Подождите и попробуйте позже. Для доступа через cookies запустите локальную версию через start.bat — cookies не отправляются на Render.');
+      }
+      throw e;
+    }
+    const source = fs.readdirSync(jobDir).map(n => path.join(jobDir, n)).find(p => /^source\./.test(path.basename(p)) && ['.mp4', '.mkv', '.webm', '.mov'].includes(path.extname(p).toLowerCase()));
     if (!source) throw new Error('YouTube не вернул видео. Возможно, ролик закрыт, ограничен или требует входа.');
 
     update('Проверяю длительность и готовлю равные части…', 47);
@@ -109,15 +127,20 @@ async function executeJob(job, input) {
     if (!Number.isFinite(duration) || duration <= 0) throw new Error('Не удалось определить длительность видео.');
     const count = Math.ceil(duration / input.seconds);
     if (count > 240) throw new Error('Слишком много частей. Увеличьте длительность одного клипа.');
-    const placement = input.placement === 'bottom' ? 'H-h-12' : 'H*0.035';
-    const filter = `[1:v]scale=w=${Math.round(width * 0.58)}:h=${Math.round(height * 0.20)}:force_original_aspect_ratio=decrease[logo];[0:v][logo]overlay=x=(W-w)/2:y=${placement}:shortest=1[v]`;
+    const placement = input.placement === 'bottom' && !input.captions ? 'H-h-12' : 'H*0.035';
+    const subtitleFiles = fs.readdirSync(jobDir).filter(n => /\.(vtt|srt|ass)$/i.test(n));
+    const subtitles = input.captions ? subtitleFiles.find(n => /\.ru(?:[-.]|$)/i.test(n)) || subtitleFiles.find(n => /\.en(?:[-.]|$)/i.test(n)) : null;
+    if (input.captions && !subtitles) throw new Error('Для этого видео не найдены русские или английские субтитры. Выключите настройку или выберите видео с доступными дорожками.');
+    const overlayFilter = `[1:v]scale=w=${Math.round(width * 0.58)}:h=${Math.round(height * 0.20)}:force_original_aspect_ratio=decrease[logo];[0:v][logo]overlay=x=(W-w)/2:y=${placement}:shortest=1[v]`;
+    const filter = subtitles ? `${overlayFilter};[v]subtitles=filename='${subtitles}':force_style='FontName=DejaVu Sans,FontSize=22,Outline=2,Shadow=1,MarginV=42'[outv]` : overlayFilter;
+    const outputLabel = subtitles ? '[outv]' : '[v]';
     for (let i = 0; i < count; i++) {
       const start = i * input.seconds;
       const length = Math.min(input.seconds, duration - start);
       const file = `clip-${String(i + 1).padStart(3, '0')}.mp4`;
       update(`Нарезаю часть ${i + 1} из ${count}…`, 48 + (i / count) * 51);
       let ffmpegText='';
-      await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostats', '-progress', 'pipe:1', '-y', '-i', source, '-loop', '1', '-framerate', '30', '-i', bannerPath, '-ss', String(start), '-t', String(length), '-filter_complex', filter, '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', file], jobDir, chunk => {
+      await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostats', '-progress', 'pipe:1', '-y', '-i', source, '-loop', '1', '-framerate', '30', '-i', bannerPath, '-ss', String(start), '-t', String(length), '-filter_complex', filter, '-map', outputLabel, '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', file], jobDir, chunk => {
         ffmpegText=(ffmpegText+chunk).slice(-4000);const m=[...ffmpegText.matchAll(/out_time_us=(\d+)/g)].at(-1);if(m){const clipRatio=Math.min(1,Number(m[1])/1e6/length);update(`Нарезаю часть ${i + 1} из ${count}…`,48+((i+clipRatio)/count)*51)}
       });
       job.clips.push({ index: i + 1, start: formatTime(start), end: formatTime(start + length), url: `/jobs/${job.id}/${file}` });
@@ -130,7 +153,7 @@ async function executeJob(job, input) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true });
+  if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, localCookies: ALLOW_BROWSER_COOKIES });
   if (req.method === 'POST' && url.pathname === '/api/cut') return processVideo(req, res);
   const statusMatch = /^\/api\/jobs\/([0-9a-f-]{36})$/.exec(url.pathname);
   if (req.method === 'GET' && statusMatch) {

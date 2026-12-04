@@ -1,6 +1,7 @@
 @echo off
 cd /d "%~dp0"
 set "HOST=127.0.0.1"
+set "ALLOW_BROWSER_COOKIES=1"
 set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
 where node >nul 2>nul
 if errorlevel 1 (
